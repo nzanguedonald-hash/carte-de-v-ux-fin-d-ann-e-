@@ -1,0 +1,9 @@
+{
+  "name": "carte-de-voeux",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cartes de vœux de Noël et de Nouvelle Année à personnaliser et partager par lien (site statique + fonction de stockage de photo).",
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  }
+}
