@@ -1,11 +1,36 @@
 const MAX_BYTES = 2 * 1024 * 1024;
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const VOICE_TYPES = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3' };
+const ID_RE = /^[a-f0-9]{20}$/;
+const MAX_ENTRIES = 80;
+const MAX_NAME = 40;
+const MAX_MSG = 1000;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
   });
+}
+
+function str(v, max) {
+  return typeof v === 'string' ? v.trim().slice(0, max) : '';
+}
+
+function cleanCard(c) {
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return null;
+  const card = {
+    imgId: str(c.imgId, 20) || 'sapin',
+    theme: c.theme === 'nouvelan' ? 'nouvelan' : 'noel',
+    to: str(c.to, 60),
+    from: str(c.from, 60),
+    msg: typeof c.msg === 'string' ? c.msg.slice(0, 20000) : '',
+    music: str(c.music, 20) || 'none'
+  };
+  if (typeof c.photo === 'string' && c.photo) card.photo = c.photo.slice(0, 500);
+  if (typeof c.sig === 'string' && c.sig) card.sig = c.sig.slice(0, 500);
+  if (typeof c.voice === 'string' && c.voice) card.voice = c.voice.slice(0, 500);
+  return card;
 }
 
 export default {
@@ -38,7 +63,7 @@ export default {
     // Lecture d'une photo de carte
     if (url.pathname.startsWith('/api/photo/') && request.method === 'GET') {
       const id = url.pathname.slice('/api/photo/'.length);
-      if (!/^[a-f0-9]{20}$/.test(id)) return json({ error: 'id' }, 400);
+      if (!ID_RE.test(id)) return json({ error: 'id' }, 400);
       const obj = await env.FILES.get('photos/' + id);
       if (!obj) return json({ error: 'not found' }, 404);
       const headers = new Headers();
@@ -46,6 +71,83 @@ export default {
       headers.set('etag', obj.httpEtag);
       headers.set('cache-control', 'public, max-age=31536000, immutable');
       return new Response(obj.body, { headers });
+    }
+
+    // Envoi d'un message vocal de carte
+    if (url.pathname === '/api/voice') {
+      if (request.method !== 'POST') return json({ error: 'method' }, 405);
+      const type = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      if (!VOICE_TYPES[type]) return json({ error: 'type' }, 415);
+      const declared = Number(request.headers.get('content-length') || 0);
+      if (declared > MAX_BYTES) return json({ error: 'size' }, 413);
+      const buf = await request.arrayBuffer();
+      if (buf.byteLength === 0 || buf.byteLength > MAX_BYTES) return json({ error: 'size' }, 413);
+
+      const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+      await env.FILES.put('voices/' + id, buf, {
+        httpMetadata: { contentType: type, cacheControl: 'public, max-age=31536000, immutable' }
+      });
+      return json({ id });
+    }
+
+    // Lecture d'un message vocal
+    if (url.pathname.startsWith('/api/voice/') && request.method === 'GET') {
+      const id = url.pathname.slice('/api/voice/'.length);
+      if (!ID_RE.test(id)) return json({ error: 'id' }, 400);
+      const obj = await env.FILES.get('voices/' + id);
+      if (!obj) return json({ error: 'not found' }, 404);
+      const headers = new Headers();
+      obj.writeHttpMetadata(headers);
+      headers.set('etag', obj.httpEtag);
+      headers.set('cache-control', 'public, max-age=31536000, immutable');
+      return new Response(obj.body, { headers });
+    }
+
+    // Carte à plusieurs : lecture
+    if (url.pathname === '/api/group' && request.method === 'GET') {
+      const id = url.searchParams.get('id') || '';
+      if (!ID_RE.test(id)) return json({ error: 'id' }, 400);
+      const obj = await env.FILES.get('groups/' + id + '.json');
+      if (!obj) return json({ error: 'not found' }, 404);
+      return json(JSON.parse(await obj.text()));
+    }
+
+    // Carte à plusieurs : création et signature
+    if (url.pathname === '/api/group' && request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ error: 'body' }, 400); }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'body' }, 400);
+
+      if (body.op === 'create') {
+        const card = cleanCard(body.card);
+        if (!card) return json({ error: 'card' }, 400);
+        const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+        await env.FILES.put('groups/' + id + '.json', JSON.stringify({ card, entries: [], at: Date.now() }), {
+          httpMetadata: { contentType: 'application/json', cacheControl: 'no-store' }
+        });
+        return json({ id });
+      }
+
+      if (body.op === 'sign') {
+        const id = String(body.id || '');
+        if (!ID_RE.test(id)) return json({ error: 'id' }, 400);
+        const entry = { name: str(body.name, MAX_NAME), msg: typeof body.msg === 'string' ? body.msg.trim().slice(0, MAX_MSG) : '' };
+        if (!entry.name || !entry.msg) return json({ error: 'entry' }, 400);
+        const key = 'groups/' + id + '.json';
+        const obj = await env.FILES.get(key);
+        if (!obj) return json({ error: 'not found' }, 404);
+        let data;
+        try { data = JSON.parse(await obj.text()); } catch (e) { return json({ error: 'read' }, 500); }
+        if (!Array.isArray(data.entries)) data.entries = [];
+        if (data.entries.length >= MAX_ENTRIES) return json({ error: 'full' }, 429);
+        data.entries.push(entry);
+        await env.FILES.put(key, JSON.stringify(data), {
+          httpMetadata: { contentType: 'application/json', cacheControl: 'no-store' }
+        });
+        return json({ ok: true, count: data.entries.length });
+      }
+
+      return json({ error: 'op' }, 400);
     }
 
     return env.ASSETS.fetch(request);

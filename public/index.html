@@ -213,6 +213,74 @@
     background:linear-gradient(145deg,var(--gold),var(--gold2)); color:#2a1c00; font-size:1.35rem; box-shadow:0 12px 30px rgba(0,0,0,.4); display:grid; place-items:center}
   .music-fab[data-playing="0"]{background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.3)}
 
+  /* --- options personnelles : signature, vocal, carte à plusieurs --- */
+  .opt-block{margin:0 0 12px; padding:13px 14px; border:1px solid rgba(255,255,255,.16); border-radius:16px; background:rgba(7,13,44,.35)}
+  .opt-title{margin:0 0 9px; font-size:.88rem; font-weight:600; color:#fff}
+  .opt-title small, .opt-note{font-weight:400; font-size:.75rem; color:#aab2dd}
+  .sig-wrap{position:relative; border-radius:12px; overflow:hidden; background:#fffdf8; border:1px dashed rgba(255,212,94,.7); height:128px}
+  .sig-wrap canvas{display:block; width:100%; height:100%; touch-action:none; cursor:crosshair}
+  .sig-ph{position:absolute; inset:0; display:grid; place-items:center; font-size:.82rem; color:#9a9bb5; pointer-events:none; font-style:italic}
+  .sig-wrap.has-ink .sig-ph{display:none}
+  .sig-actions, .voice-row{display:flex; align-items:center; gap:10px; margin-top:9px; flex-wrap:wrap}
+  .mini-btn{border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.08); color:#fff; border-radius:999px; padding:8px 14px; font-size:.8rem; font-weight:500; cursor:pointer; font-family:inherit}
+  .mini-btn:hover{background:rgba(255,255,255,.18)}
+  .mini-btn.gold{background:linear-gradient(145deg,var(--gold),var(--gold2)); color:#2a1c00; border-color:transparent; font-weight:600}
+  .mini-btn.rec{background:#ffefef; color:#c21f1f; border-color:#f3b4b4}
+  .voice-preview{display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap}
+  .voice-preview audio{flex:1; min-width:0; width:100%; height:40px}
+  .switch-row{display:flex; gap:11px; align-items:flex-start; cursor:pointer}
+  .switch-row input{flex:none; width:20px; height:20px; margin:2px 0 0; accent-color:var(--gold)}
+  .switch-row strong{display:block; font-size:.88rem; font-weight:600}
+  .switch-row small{display:block; font-size:.76rem; color:#aab2dd; line-height:1.45; margin-top:2px}
+  .sig-img{display:block; max-width:170px; max-height:68px; margin:8px 0 0 auto; object-fit:contain}
+  .voice-box{margin:14px 0 0}
+  .voice-box audio{width:100%; max-width:320px; height:40px; display:block}
+  .voice-badge{display:inline-flex; align-items:center; gap:6px; font-size:.78rem; font-weight:500; color:#8a6d1a; background:#fff6da; border:1px solid #f1dc9a; padding:5px 11px; border-radius:999px}
+  .group-list{margin:20px 0 0; padding-top:16px; border-top:1px dashed #e3d9bf}
+  .group-list h4{margin:0 0 10px; font-family:var(--serif); font-size:1.05rem; color:#1b1b3a}
+  .group-list .g-item{margin:0 0 12px; padding:10px 12px; background:#fbf4e3; border:1px solid #f0e3c4; border-radius:14px}
+  .group-list .g-name{font-size:.78rem; font-weight:600; letter-spacing:.6px; text-transform:uppercase; color:#b8860b; margin:0 0 3px}
+  .group-list .g-msg{font-size:.95rem; line-height:1.6; color:#2c2c48; margin:0; white-space:pre-wrap; overflow-wrap:anywhere}
+  .res-lab{font-size:.82rem; font-weight:600; color:#ffe9a8 !important; margin:12px 0 6px !important}
+  .sign-card{width:min(560px,100%); margin:0 auto}
+  .sign-card .card{text-align:left}
+  .sign-form{margin-top:18px; padding:18px; border-radius:20px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.15); text-align:left}
+  .sign-form h2{font-family:var(--serif); font-size:1.25rem; margin:0 0 6px}
+  .sign-form p.hint{margin-bottom:12px}
+  .sign-ok{margin-top:16px; padding:18px; border-radius:20px; background:rgba(7,13,44,.55); border:1px dashed rgba(255,212,94,.5); text-align:left}
+  .sign-ok h3{font-family:var(--serif); font-size:1.2rem; margin:0 0 6px; color:var(--gold)}
+  .sign-ok p{font-size:.86rem; color:#c9cff1; margin:0 0 10px; line-height:1.5}
+  .linkbox input{min-width:0}
+
+  /* --- adaptation mobile --- */
+  @media (max-width:900px){ .preview-col{position:static} }
+  @media (max-width:600px){
+    .wrap{padding:18px 12px 44px}
+    .top{margin-bottom:18px}
+    .brand{font-size:1.1rem}
+    .brand .seal{width:36px; height:36px}
+    .hero{margin:6px auto 20px}
+    .hero p{font-size:.95rem}
+    .panel{padding:16px 14px; border-radius:20px}
+    .creator{gap:18px}
+    .step h2{font-size:1.15rem}
+    .step:not(:first-child){margin-top:22px}
+    .gallery{gap:9px}
+    .card{border-radius:20px}
+    .card .body{padding:20px 18px 22px}
+    .card .body::before{right:14px; width:44px; height:44px; font-size:1.6rem; top:-22px}
+    .thumb .name{font-size:.7rem; padding:16px 8px 6px}
+    .copy{padding:0 12px; font-size:.8rem}
+    .result{padding:14px}
+    .share-row a{padding:9px 12px; font-size:.78rem}
+    .btn{padding:14px 20px; font-size:.95rem}
+    .gift-scene .btn-gold{width:100%; padding:16px 22px}
+    .reveal .btn-row .btn{flex:1; min-width:0}
+    .sign-form, .sign-ok{padding:14px}
+    .music-fab{right:12px; bottom:12px; width:48px; height:48px}
+    .stage{padding:18px 12px 46px}
+  }
+
   [hidden]{display:none !important}
   footer.site{position:relative; z-index:1; text-align:center; color:#8d96c6; font-size:.78rem; padding:0 16px 34px}
 </style>
@@ -264,24 +332,83 @@
         <input type="text" id="from" placeholder="Votre prénom" autocomplete="off" maxlength="60">
       </label>
 
-      <div class="step"><span class="num">3</span><h2>Choisissez une musique</h2></div>
+      <div class="step"><span class="num">3</span><h2>Ajoutez une touche unique <small style="font-family:var(--sans);font-size:.72rem;font-weight:400;color:#aab2dd">(facultatif)</small></h2></div>
+      <p class="hint">Ces options sont au choix : vous pouvez n'en prendre aucune, une seule ou toutes.</p>
+
+      <div class="opt-block">
+        <p class="opt-title">✍️ Signature au doigt <small>· écrivez votre prénom à la main</small></p>
+        <div class="sig-wrap" id="sigWrap">
+          <canvas id="sigPad" width="600" height="176" aria-label="Zone de signature au doigt"></canvas>
+          <span class="sig-ph" id="sigPh">Signez ici avec le doigt ou la souris</span>
+        </div>
+        <div class="sig-actions">
+          <button type="button" class="mini-btn" id="sigClear" hidden>Effacer la signature</button>
+          <span class="opt-note" id="sigNote"></span>
+        </div>
+      </div>
+
+      <div class="opt-block">
+        <p class="opt-title">🎤 Message vocal <small>· 15 secondes maximum</small></p>
+        <div class="voice-row" id="voiceRow">
+          <button type="button" class="mini-btn gold" id="recBtn">🎙 Enregistrer</button>
+          <span class="opt-note" id="recNote">Dites quelques mots de votre voix.</span>
+        </div>
+        <div class="voice-preview" id="voicePreview" hidden>
+          <audio id="voiceAudio" controls preload="metadata"></audio>
+          <button type="button" class="mini-btn" id="voiceDel">🗑 Supprimer</button>
+        </div>
+      </div>
+
+      <div class="opt-block">
+        <label class="switch-row" for="groupChk">
+          <input type="checkbox" id="groupChk">
+          <span><strong>👨‍👩‍👧 Carte à plusieurs</strong><small>Plusieurs personnes ajoutent chacune leur message, à tour de rôle. Vous partagez un lien pour signer, puis le lien final au destinataire.</small></span>
+        </label>
+      </div>
+
+      <div class="step"><span class="num">4</span><h2>Choisissez une musique</h2></div>
       <p class="hint">Une courte mélodie de Noël accompagnera votre carte à l'ouverture. Cliquez sur ▶ pour l'écouter avant d'envoyer.</p>
       <div class="music-list" id="musicList" role="radiogroup" aria-label="Musique de la carte"></div>
 
       <button class="btn btn-gold" id="genBtn" type="button" style="margin-top:22px">🎁 Créer ma carte et mon lien</button>
 
       <div class="result" id="result" hidden>
-        <h3>Votre lien est prêt !</h3>
-        <p>Envoyez ce lien à <strong id="resultTo">votre destinataire</strong>. En l'ouvrant, il découvrira sa carte surprise.</p>
-        <div class="linkbox">
-          <input type="text" id="linkInput" readonly aria-label="Lien de la carte">
-          <button class="copy" id="copyBtn" type="button">Copier</button>
+        <h3 id="resultTitle">Votre lien est prêt !</h3>
+        <p id="resultIntro">Envoyez ce lien à <strong id="resultTo">votre destinataire</strong>. En l'ouvrant, il découvrira sa carte surprise.</p>
+        <div id="singleBlock">
+          <div class="linkbox">
+            <input type="text" id="linkInput" readonly aria-label="Lien de la carte">
+            <button class="copy" id="copyBtn" type="button">Copier</button>
+          </div>
+          <div class="share-row">
+            <a class="primary" id="openBtn" href="#" target="_blank" rel="noopener">👁 Voir ma carte</a>
+            <a id="waBtn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <a id="smsBtn" href="#">📱 SMS</a>
+            <a id="mailBtn" href="#">✉️ E-mail</a>
+          </div>
         </div>
-        <div class="share-row">
-          <a class="primary" id="openBtn" href="#" target="_blank" rel="noopener">👁 Voir ma carte</a>
-          <a id="waBtn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
-          <a id="smsBtn" href="#">📱 SMS</a>
-          <a id="mailBtn" href="#">✉️ E-mail</a>
+        <div id="groupBlock" hidden>
+          <p class="res-lab">1️⃣ Lien à envoyer à vos proches pour qu'ils signent la carte :</p>
+          <div class="linkbox">
+            <input type="text" id="signLinkInput" readonly aria-label="Lien pour les proches">
+            <button class="copy" id="copySignBtn" type="button">Copier</button>
+          </div>
+          <div class="share-row">
+            <a class="primary" id="signWaBtn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <a id="signSmsBtn" href="#">📱 SMS</a>
+            <a id="signMailBtn" href="#">✉️ E-mail</a>
+            <a id="signOpenBtn" href="#" target="_blank" rel="noopener">👁 Ouvrir</a>
+          </div>
+          <p class="res-lab">2️⃣ Quand tout le monde a signé, envoyez ce lien au destinataire :</p>
+          <div class="linkbox">
+            <input type="text" id="finalLinkInput" readonly aria-label="Lien final pour le destinataire">
+            <button class="copy" id="copyFinalBtn" type="button">Copier</button>
+          </div>
+          <div class="share-row">
+            <a id="finalWaBtn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <a id="finalOpenBtn" href="#" target="_blank" rel="noopener">👁 Voir la carte</a>
+          </div>
+          <p style="font-size:.78rem;color:#aab2dd;margin:12px 0 0">La carte finale contient votre message et ceux de tous vos proches.</p>
         </div>
       </div>
     </section>
@@ -299,6 +426,8 @@
           <h3 class="title" id="pvTitle">Joyeux Noël !</h3>
           <p class="msg placeholder" id="pvMsg">Votre message apparaîtra ici…</p>
           <p class="from" id="pvFrom"></p>
+          <img class="sig-img" id="pvSig" alt="Votre signature" hidden>
+          <div class="voice-box" id="pvVoice" hidden><span class="voice-badge">🎤 Message vocal inclus</span></div>
           <p class="music-tag" id="pvMusic" hidden></p>
         </div>
       </div>
@@ -327,7 +456,10 @@
         <h3 class="title" id="cvTitle"></h3>
         <p class="msg" id="cvMsg"></p>
         <p class="from" id="cvFrom"></p>
+        <img class="sig-img" id="cvSig" alt="Signature de l'expéditeur" hidden>
+        <div class="voice-box" id="cvVoice" hidden><audio id="cvVoiceAudio" controls preload="metadata" aria-label="Message vocal de l'expéditeur"></audio></div>
         <p class="music-tag" id="cvMusic" hidden></p>
+        <div class="group-list" id="cvGroup" hidden></div>
       </div>
     </div>
     <div class="btn-row">
@@ -340,6 +472,57 @@
   <div class="error-box" id="errorBox" hidden>
     <h2>Oups…</h2>
     <p>Ce lien de carte est incomplet ou abîmé. Demandez à l'expéditeur de vous renvoyer son lien.</p>
+    <p style="margin-top:16px"><a class="btn btn-gold" style="width:auto" href="./">Créer ma propre carte</a></p>
+  </div>
+</main>
+
+<!-- ============ VUE SIGNATURE (carte à plusieurs) ============ -->
+<main class="stage" id="signView" hidden>
+  <div class="sign-card" id="signContent" hidden>
+    <p class="kicker2" style="display:inline-block;font-size:.76rem;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,212,94,.4);background:rgba(255,212,94,.1);border-radius:999px;padding:7px 16px;margin:0 0 14px">✍️ Carte à plusieurs</p>
+    <h1 style="font-family:var(--serif);font-size:clamp(1.7rem,6vw,2.4rem);margin:0 0 8px;line-height:1.15">Ajoutez votre message</h1>
+    <p id="signSub" style="color:#d5daf5;font-size:1rem;line-height:1.6;margin:0 0 18px"></p>
+    <div class="card">
+      <div class="imgwrap">
+        <img id="sgImg" alt="Image de la carte">
+        <span class="ribbon" id="sgRibbon">Noël</span>
+      </div>
+      <div class="body">
+        <p class="to" id="sgTo"></p>
+        <h3 class="title" id="sgTitle"></h3>
+        <p class="msg" id="sgMsg"></p>
+        <p class="from" id="sgFrom"></p>
+      </div>
+    </div>
+    <div class="sign-form" id="signForm">
+      <h2>Votre signature</h2>
+      <p class="hint">Votre prénom et votre message rejoindront la carte.</p>
+      <label class="field">
+        <span>Votre prénom</span>
+        <input type="text" id="signName" placeholder="Votre prénom" autocomplete="off" maxlength="40">
+      </label>
+      <label class="field">
+        <span>Votre message</span>
+        <textarea id="signMsg" placeholder="Écrivez votre message…" maxlength="1000" style="min-height:100px"></textarea>
+      </label>
+      <button class="btn btn-gold" id="signBtn" type="button" style="margin-top:4px">✍️ Signer la carte</button>
+    </div>
+    <div class="sign-ok" id="signOk" hidden>
+      <h3>🎉 Merci, votre message est ajouté !</h3>
+      <p>La carte complète s'affiche avec votre message. L'organisateur enverra ensuite le lien final au destinataire.</p>
+      <div class="linkbox">
+        <input type="text" id="signFinalInput" readonly aria-label="Lien de la carte complète">
+        <button class="copy" id="signCopyBtn" type="button">Copier</button>
+      </div>
+      <div class="share-row">
+        <a class="primary" id="signViewBtn" href="#" target="_blank" rel="noopener">👁 Voir la carte complète</a>
+        <button class="mini-btn" id="signAddBtn" type="button">✍️ Ajouter un autre message</button>
+      </div>
+    </div>
+  </div>
+  <div class="error-box" id="signError" hidden>
+    <h2>Oups…</h2>
+    <p>Cette carte à plusieurs n'existe pas ou le lien est abîmé. Demandez à l'organisateur de vous renvoyer son lien.</p>
     <p style="margin-top:16px"><a class="btn btn-gold" style="width:auto" href="./">Créer ma propre carte</a></p>
   </div>
 </main>
