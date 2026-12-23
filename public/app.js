@@ -46,6 +46,8 @@
       msgWarnLong: "Message très long : le lien sera très long.",
       chipIdeas: "Idées :",
       chipLabel: "Proposition {n}",
+      chipRefresh: "Nouvelles idées",
+      chipLoading: "Recherche d'idées…",
       step3: "Ajoutez une touche unique",
       step3small: "(facultatif)",
       hint3: "Ces options sont au choix : vous pouvez n'en prendre aucune, une seule ou toutes.",
@@ -256,6 +258,8 @@
       msgWarnLong: "Very long message: the link will be very long.",
       chipIdeas: "Ideas:",
       chipLabel: "Suggestion {n}",
+      chipRefresh: "New ideas",
+      chipLoading: "Finding ideas…",
       step3: "Add a personal touch",
       step3small: "(optional)",
       hint3: "These options are optional: pick none, one or all of them.",
@@ -536,13 +540,21 @@
         "En cette fête de Noël, je te souhaite de tout cœur une merveilleuse journée, entouré(e) de ceux que tu aimes. Que tous tes vœux se réalisent !",
         "Que la magie de Noël apporte joie, santé et bonheur dans ta maison. Passe de belles fêtes !",
         "Noël est le moment parfait pour dire merci d'être là. Je te souhaite un Joyeux Noël plein de douceur et de rires.",
-        "Que la chaleur de Noël réchauffe ton cœur et que chaque cadeau t'apporte un peu de bonheur. Joyeux Noël !"
+        "Que la chaleur de Noël réchauffe ton cœur et que chaque cadeau t'apporte un peu de bonheur. Joyeux Noël !",
+        "Un petit mot pour te dire combien ta présence compte pour moi. Je te souhaite un Noël chaleureux, plein de rires et de tendresse.",
+        "Que cette nuit de Noël t'apporte la paix, la joie et tout l'amour que tu mérites. Passe une merveilleuse fête !",
+        "Sous le sapin, il y a des cadeaux ; dans mon cœur, il y a toute mon amitié pour toi. Joyeux Noël !",
+        "Je te souhaite un Noël simple et vrai, près de ceux qui t'aiment. Que la nouvelle année qui arrive soit douce et généreuse."
       ],
       nouvelan: [
         "Je te souhaite une merveilleuse année, pleine de joie, de réussite et de beaux moments. Bonne année !",
         "Que cette nouvelle année t'apporte tout ce que tu désires : santé, bonheur et réussite. Meilleurs vœux !",
         "On laisse derrière nous tout ce qui pèse et on garde le meilleur. Je te souhaite une année lumineuse et pleine de surprises.",
-        "Merci d'être une si belle personne. Que cette nouvelle année te réserve mille bonheurs. Bonne année !"
+        "Merci d'être une si belle personne. Que cette nouvelle année te réserve mille bonheurs. Bonne année !",
+        "Nouvelle année, nouveau départ : je te souhaite du courage, de la joie et de belles rencontres tout au long de l'année.",
+        "Que chaque mois de cette année t'apporte une raison de sourire. Bonne et heureuse année !",
+        "Je lève mon verre à ta santé et à tous tes projets. Que cette année soit la tienne !",
+        "Une année se termine, une autre commence, et je tenais à être parmi les premiers à te souhaiter une très belle année."
       ]
     },
     en: {
@@ -550,13 +562,21 @@
         "This Christmas, I wish you with all my heart a wonderful day surrounded by the people you love. May all your wishes come true!",
         "May the magic of Christmas bring joy, health and happiness into your home. Have a lovely holiday!",
         "Christmas is the perfect time to say thank you for being there. I wish you a Merry Christmas full of warmth and laughter.",
-        "May the warmth of Christmas fill your heart and every gift bring you a little happiness. Merry Christmas!"
+        "May the warmth of Christmas fill your heart and every gift bring you a little happiness. Merry Christmas!",
+        "A little note to tell you how much you matter to me. I wish you a warm Christmas full of laughter and tenderness.",
+        "May this Christmas night bring you peace, joy and all the love you deserve. Have a wonderful holiday!",
+        "Under the tree there are gifts; in my heart there is all my friendship for you. Merry Christmas!",
+        "I wish you a simple, true Christmas close to the people who love you. May the coming year be gentle and generous."
       ],
       nouvelan: [
         "I wish you a wonderful year, full of joy, success and beautiful moments. Happy New Year!",
         "May this new year bring you everything you wish for: health, happiness and success. Best wishes!",
         "We leave behind what weighs us down and keep the best. I wish you a bright year full of surprises.",
-        "Thank you for being such a wonderful person. May this new year bring you a thousand joys. Happy New Year!"
+        "Thank you for being such a wonderful person. May this new year bring you a thousand joys. Happy New Year!",
+        "New year, new start: I wish you courage, joy and lovely encounters all year long.",
+        "May every month of this year give you a reason to smile. Happy New Year!",
+        "I raise a glass to your health and to all your plans. May this year be yours!",
+        "One year ends, another begins, and I wanted to be among the first to wish you a very happy new year."
       ]
     }
   };
@@ -961,6 +981,7 @@
       b.addEventListener('click', function(){
         state.customTheme = b.getAttribute('data-theme');
         renderThemeToggle();
+        renderChips();
         renderPreview();
       });
     });
@@ -1094,32 +1115,116 @@
     renderPreview();
   }
 
+  /* ================= idées de messages (IA + secours local) ================= */
+  var IDEA = { key:'', list:[], poolOffset:4, loading:false, ai:false, aiOff:false, tried:{}, seen:[] };
+
+  function ideaPool(){
+    return (TEMPLATES[LANG] && TEMPLATES[LANG][chosenThemeKey()]) || TEMPLATES.fr.noel;
+  }
+  function rememberIdeas(list){
+    for (var i = 0; i < list.length; i++) {
+      if (IDEA.seen.indexOf(list[i]) === -1) IDEA.seen.push(list[i]);
+    }
+    if (IDEA.seen.length > 24) IDEA.seen = IDEA.seen.slice(-24);
+  }
+  function rotateIdeas(){
+    var pool = ideaPool();
+    var out = [];
+    for (var i = 0; i < 4 && i < pool.length; i++) out.push(pool[(IDEA.poolOffset + i) % pool.length]);
+    IDEA.poolOffset = (IDEA.poolOffset + 4) % pool.length;
+    IDEA.list = out;
+    rememberIdeas(out);
+  }
+  function useIdea(txt){
+    var ta = $('msg');
+    var cur = ta.value;
+    ta.value = cur.trim() ? (cur.replace(/\s+$/, '') + '\n\n' + txt) : txt;
+    state.msg = ta.value;
+    updateCount();
+    renderPreview();
+    ta.focus();
+    ta.scrollTop = ta.scrollHeight;
+  }
+
   function renderChips(){
-    var themeKey = chosenThemeKey();
     var box = $('chips');
+    if (!box) return;
+    var key = LANG + '|' + chosenThemeKey();
+    if (IDEA.key !== key) {
+      IDEA.key = key;
+      IDEA.poolOffset = 4;
+      IDEA.ai = false;
+      IDEA.list = ideaPool().slice(0, 4);
+      rememberIdeas(IDEA.list);
+      if (!IDEA.tried[key] && !IDEA.aiOff) fetchIdeas(false);
+    }
+    drawChips();
+  }
+
+  function fetchIdeas(manual){
+    if (IDEA.loading) return;
+    var key = IDEA.key;
+    if (!manual && IDEA.tried[key]) return;
+    IDEA.tried[key] = true;
+    IDEA.loading = true;
+    drawChips();
+    var payload = JSON.stringify({
+      lang: LANG,
+      theme: chosenThemeKey(),
+      to: (state.to || '').trim().slice(0, 40),
+      count: 4,
+      avoid: IDEA.seen.slice(-12)
+    });
+    function finish(list, off){
+      IDEA.loading = false;
+      if (IDEA.key === key) {
+        if (list && list.length) { IDEA.list = list.slice(0, 4); IDEA.ai = true; rememberIdeas(IDEA.list); }
+        else { IDEA.ai = false; if (off) IDEA.aiOff = true; if (manual) rotateIdeas(); }
+        drawChips();
+      } else if (!IDEA.tried[IDEA.key] && !IDEA.aiOff) {
+        fetchIdeas(false);
+      }
+    }
+    fetch('api/ideas', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: payload })
+      .then(function(res){
+        var ct = res.headers.get('content-type') || '';
+        if (!res.ok || ct.indexOf('json') === -1) {
+          if (res.status === 404 || res.status === 503) return { off:true };
+          return {};
+        }
+        return res.json();
+      })
+      .then(function(data){
+        var list = (data && Array.isArray(data.ideas)) ? data.ideas.filter(function(s){ return typeof s === 'string' && s.trim().length >= 20 && s.trim().length <= 500; }) : [];
+        finish(list, !!(data && data.off));
+      })
+      .catch(function(){ finish(null, false); });
+  }
+
+  function drawChips(){
+    var box = $('chips');
+    if (!box) return;
     box.innerHTML = '';
     var title = document.createElement('span');
     title.style.cssText = 'font-size:.78rem;color:#aab2dd;align-self:center;margin-right:2px';
     title.textContent = t('chipIdeas');
     box.appendChild(title);
-    (TEMPLATES[LANG] && TEMPLATES[LANG][themeKey] || TEMPLATES.fr.noel).forEach(function(txt, idx){
+    IDEA.list.forEach(function(txt, idx){
       var c = document.createElement('button');
       c.type = 'button';
       c.className = 'chip';
       c.textContent = t('chipLabel', { n: idx + 1 });
       c.title = txt;
-      c.addEventListener('click', function(){
-        var ta = $('msg');
-        var cur = ta.value;
-        ta.value = cur.trim() ? (cur.replace(/\s+$/, '') + '\n\n' + txt) : txt;
-        state.msg = ta.value;
-        updateCount();
-        renderPreview();
-        ta.focus();
-        ta.scrollTop = ta.scrollHeight;
-      });
+      c.addEventListener('click', function(){ useIdea(txt); });
       box.appendChild(c);
     });
+    var more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'chip chip-more' + (IDEA.loading ? ' loading' : '');
+    more.disabled = IDEA.loading;
+    more.innerHTML = ic('refresh', IDEA.loading ? 'spin' : '') + '<span>' + escapeHtml(t(IDEA.loading ? 'chipLoading' : 'chipRefresh')) + '</span>';
+    more.addEventListener('click', function(){ fetchIdeas(true); });
+    box.appendChild(more);
   }
 
   function renderMusicList(){

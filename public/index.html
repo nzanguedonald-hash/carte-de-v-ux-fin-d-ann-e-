@@ -115,6 +115,11 @@
   .chip{border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06); color:#eef0ff; border-radius:999px;
     padding:8px 13px; font-size:.78rem; cursor:pointer; transition:.15s}
   .chip:hover{background:rgba(255,212,94,.16); border-color:rgba(255,212,94,.6)}
+  .chip-more{display:inline-flex; align-items:center; gap:6px; border-color:rgba(255,212,94,.55); background:rgba(255,212,94,.1); color:#ffe9a8}
+  .chip-more:hover{background:rgba(255,212,94,.22); border-color:var(--gold)}
+  .chip-more:disabled{cursor:wait; opacity:.75}
+  .chip-more .ico.spin{animation:chipspin .9s linear infinite}
+  @keyframes chipspin{to{transform:rotate(360deg)}}
 
   .btn{display:inline-flex; align-items:center; justify-content:center; gap:9px; border:none; cursor:pointer;
     border-radius:999px; padding:15px 26px; font-weight:600; font-size:1rem; transition:transform .15s, box-shadow .15s, filter .15s}
