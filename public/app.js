@@ -1,70 +1,578 @@
 (function(){
   'use strict';
 
-  /* ================= visuels prédéfinis ================= */
-  var IMAGES = [
-    { id:'sapin',     theme:'noel',     name:'Sapin féerique',        src:'assets/noel-sapin.jpg' },
-    { id:'village',   theme:'noel',     name:'Village sous la neige', src:'assets/noel-village.jpg' },
-    { id:'dessin',    theme:'noel',     name:'Noël dessin animé',     src:'assets/noel-dessin.jpg' },
-    { id:'bonhomme',  theme:'noel',     name:'Bonhomme de neige',     src:'assets/noel-bonhomme.svg' },
-    { id:'cadeaux',   theme:'noel',     name:'Cadeaux de Noël',       src:'assets/noel-cadeaux.svg' },
-    { id:'feux',      theme:'nouvelan', name:"Feux d'artifice",       src:'assets/nouvelan-feux.svg' },
-    { id:'ville',     theme:'nouvelan', name:'Ville en fête',         src:'assets/nouvelan-ville.jpg' },
-    { id:'champagne', theme:'nouvelan', name:'Champagne & confettis', src:'assets/nouvelan-champagne.svg' }
-  ];
-  var THEMES = {
-    noel:     { label:'Noël',         title:'Joyeux Noël !',   emoji:'🎄' },
-    nouvelan: { label:'Bonne Année',  title:'Bonne Année !',   emoji:'🎆' }
+  /* ================= langue (français / anglais) ================= */
+  var I18N = {
+    fr: {
+      metaDesc: "Créez une carte de vœux de Noël ou de Nouvelle Année avec l'image et le message de votre choix, puis partagez-la par lien.",
+      docTitle: "Ma Carte de Vœux — Noël & Bonne Année",
+      brandSub: "Noël & Bonne Année",
+      kicker: "Un message surprise en un lien",
+      heroTitle: "Offrez des vœux qui <em>font plaisir</em> à ouvrir",
+      heroP: "Choisissez une image de Noël ou du Nouvel An, écrivez votre message librement, puis partagez le lien. Votre destinataire découvrira sa carte en cliquant.",
+      step1: "Choisissez une image",
+      hint1: "Huit ambiances prédéfinies : cinq pour Noël, trois pour le Nouvel An. Ou choisissez « Ma photo » pour utiliser une image de votre téléphone.",
+      themeNoel: "Ambiance Noël",
+      themeNouvelan: "Ambiance Bonne Année",
+      themeShortNoel: "Noël",
+      themeShortNouvelan: "Bonne Année",
+      changePhoto: "Changer la photo",
+      addPhoto: "Ajouter ma photo",
+      addPhotoSub: "depuis votre téléphone",
+      myPhoto: "Ma photo",
+      customAria: "Utiliser ma photo depuis mon téléphone",
+      img_sapin: "Sapin féerique",
+      img_village: "Village sous la neige",
+      img_dessin: "Noël dessin animé",
+      img_bonhomme: "Bonhomme de neige",
+      img_cadeaux: "Cadeaux de Noël",
+      img_feux: "Feux d'artifice",
+      img_ville: "Ville en fête",
+      img_champagne: "Champagne & confettis",
+      imgAlt: "Carte de vœux — {name}",
+      imgAltPhoto: "Photo de la carte de vœux",
+      step2: "Écrivez vos vœux",
+      toLabel: "Pour qui ?",
+      toSmall: "(prénom du destinataire)",
+      toPh: "Armelle",
+      msgLabel: "Votre message",
+      msgSmall: "(illimité, retours à la ligne acceptés)",
+      msgPh: "Écrivez ici vos vœux les plus chaleureux…",
+      fromLabel: "De la part de",
+      fromSmall: "(votre prénom)",
+      fromPh: "Votre prénom",
+      msgCountOne: "1 caractère — aucune limite",
+      msgCount: "{n} caractères — aucune limite",
+      msgWarnLong: "Message très long : le lien sera très long.",
+      chipIdeas: "Idées :",
+      chipLabel: "Proposition {n}",
+      step3: "Ajoutez une touche unique",
+      step3small: "(facultatif)",
+      hint3: "Ces options sont au choix : vous pouvez n'en prendre aucune, une seule ou toutes.",
+      voiceTitle: "Message vocal",
+      voiceSmall: "· 15 secondes maximum",
+      voiceNote: "Dites quelques mots de votre voix.",
+      voiceDel: "Supprimer",
+      recIdle: "Enregistrer",
+      recStop: "Arrêter",
+      recWorking: "Enregistrement… {s} s / 15 s",
+      recSaved: "Message vocal enregistré !",
+      recTooShort: "Enregistrement trop court ou trop long. Réessayez.",
+      recDenied: "Micro non autorisé. Autorisez le micro ou continuez sans message vocal.",
+      recUnsupported: "Votre navigateur ne permet pas l'enregistrement vocal. Vous pouvez continuer sans.",
+      recImpossible: "Enregistrement impossible sur ce navigateur.",
+      groupTitle: "Carte à plusieurs",
+      groupDesc: "Plusieurs personnes ajoutent chacune leur message, à tour de rôle. Vous partagez un lien pour signer, puis le lien final au destinataire.",
+      step4: "Choisissez une musique",
+      hint4: "Une courte mélodie de Noël accompagnera votre carte à l'ouverture. Cliquez sur Écouter pour l'entendre avant d'envoyer.",
+      music_none: "Sans musique",
+      musicdesc_none: "Une carte silencieuse",
+      music_vent: "Vive le Vent",
+      musicdesc_vent: "Mélodie joyeuse et rythmée",
+      music_sapin: "Mon Beau Sapin",
+      musicdesc_sapin: "Douce et traditionnelle",
+      music_douce: "Douce Nuit",
+      musicdesc_douce: "Calme et apaisante",
+      music_joyeux: "Un joyeux Noël",
+      musicdesc_joyeux: "Festive et entraînante",
+      music_anges: "Les Anges dans nos campagnes",
+      musicdesc_anges: "Le célèbre Gloria",
+      music_ne: "Il est né le divin enfant",
+      musicdesc_ne: "Douce et joyeuse",
+      music_rois: "La Marche des Rois",
+      musicdesc_rois: "Solennelle et majestueuse",
+      play: "Écouter",
+      stop: "Arrêter",
+      genBtn: "Créer ma carte et mon lien",
+      genPhoto: "Envoi de la photo…",
+      genVoice: "Envoi du message vocal…",
+      genGroup: "Création de la carte à plusieurs…",
+      copy: "Copier",
+      openCard: "Voir ma carte",
+      openPage: "Ouvrir",
+      email: "E-mail",
+      qrCode: "QR code",
+      opens: "Ouvertures",
+      resTitleSingle: "Votre lien est prêt !",
+      resIntroSingle: "Envoyez ce lien à <strong>{to}</strong>. En l'ouvrant, il découvrira sa carte surprise.",
+      resTitleGroup: "Votre carte à plusieurs est prête !",
+      resIntroGroup: "Partagez le premier lien avec les personnes qui doivent signer la carte. Quand tout le monde a signé, envoyez le second lien au destinataire.",
+      resIntroGroupTo: "Partagez le premier lien avec les personnes qui doivent signer la carte pour <strong>{to}</strong>. Quand tout le monde a signé, envoyez le second lien au destinataire.",
+      resLab1: "1. Lien à envoyer à vos proches pour qu'ils signent la carte :",
+      resLab2: "2. Quand tout le monde a signé, envoyez ce lien au destinataire :",
+      groupNote: "La carte finale contient votre message et ceux de tous vos proches.",
+      qrCaption: "Scannez ce code avec l'appareil photo d'un téléphone pour ouvrir la carte.",
+      pvLabel: "Aperçu en direct",
+      pvTo: "À …",
+      pvMsg: "Votre message apparaîtra ici…",
+      pvVoice: "Message vocal inclus",
+      dlPreviewBtn: "Télécharger cette carte",
+      menuBtn: "Personnaliser",
+      menuTitle: "Personnaliser ma carte",
+      menuHint: "Touchez une étape pour y aller directement.",
+      drOptions: "Options",
+      drCreateHint: "Créer le lien de la carte",
+      drEmpty: "Message vide",
+      drNone: "Aucune",
+      sceneKicker: "Un message surprise vous attend",
+      forLabel: "Pour",
+      you: "vous",
+      cardTo: "À {to}",
+      cardFrom: "Avec affection,",
+      sceneFrom: "<strong>{who}</strong> vous a envoyé",
+      sceneFromPlural: "<strong>{who}</strong> vous ont envoyé",
+      sceneYouGot: "Vous avez reçu",
+      sceneCardTail: " une carte de vœux",
+      sceneWait: "<br>Elle n'attend plus que vous !",
+      sceneAnd: " et ",
+      sceneOneLoved: "un proche",
+      sceneNLoved: "{n} proches",
+      sceneAnonOne: "Un proche",
+      sceneAnonMany: "{n} proches",
+      openCardBtn: "Ouvrir ma carte",
+      replayBtn: "Rouvrir le cadeau",
+      dlCardBtn: "Télécharger ma carte",
+      createMine: "Créer ma carte",
+      afterA: "Vous avez aimé ?",
+      afterLink: "À votre tour d'envoyer un message surprise",
+      errorTitle: "Oups…",
+      errorP: "Ce lien de carte est incomplet ou abîmé. Demandez à l'expéditeur de vous renvoyer son lien.",
+      groupHead: "Les messages de vos proches",
+      voiceAria: "Message vocal de l'expéditeur",
+      signKicker: "Carte à plusieurs",
+      signTitle: "Ajoutez votre message",
+      signSubFromTo: "<strong>{from}</strong> vous invite à ajouter votre message à cette carte pour <strong>{to}</strong>.",
+      signSubFrom: "<strong>{from}</strong> vous invite à ajouter votre message à cette carte.",
+      signSubTo: "Vous êtes invité à ajouter votre message à cette carte pour <strong>{to}</strong>.",
+      signSubPlain: "Vous êtes invité à ajouter votre message à cette carte.",
+      signFormTitle: "Votre message",
+      signHint: "Votre prénom et votre message rejoindront la carte.",
+      signNameLabel: "Votre prénom",
+      signNamePh: "Votre prénom",
+      signMsgLabel: "Votre message",
+      signMsgPh: "Écrivez votre message…",
+      signBtn: "Signer la carte",
+      signBusy: "Envoi…",
+      signNeedName: "Écrivez votre prénom.",
+      signNeedMsg: "Écrivez votre message.",
+      signThanks: "Merci {name} ! Votre message est ajouté.",
+      signFail: "L'envoi a échoué. Vérifiez votre connexion et réessayez.",
+      signOkTitle: "Merci, votre message est ajouté !",
+      signOkP: "La carte complète s'affiche avec votre message. L'organisateur enverra ensuite le lien final au destinataire.",
+      signViewBtn: "Voir la carte complète",
+      signAddBtn: "Ajouter un autre message",
+      signErrP: "Cette carte à plusieurs n'existe pas ou le lien est abîmé. Demandez à l'organisateur de vous renvoyer son lien.",
+      statsKicker: "Suivi de ma carte",
+      statsH1: "Votre carte a été ouverte",
+      statsTimeOne: "fois",
+      statsTimes: "fois",
+      statsNote: "Le compteur augmente quand le destinataire clique sur « Ouvrir ma carte ». Rechargez cette page pour voir le nombre à jour.",
+      statsErrP: "Ce suivi n'existe pas ou le lien est abîmé.",
+      footer: "Ma Carte de Vœux · Vos vœux voyagent dans le lien. Seuls les fichiers choisis (photo, message vocal) et les cartes à plusieurs sont stockés pour s'afficher.",
+      close: "Fermer",
+      musicOn: "Couper la musique",
+      musicOff: "Écouter la musique",
+      tNeedInput: "Écrivez au moins votre message ou le prénom.",
+      tNeedPhoto: "Ajoutez d'abord votre photo.",
+      tPhotoPrep: "Préparation de la photo…",
+      tPhotoAdded: "Photo ajoutée ! Choisissez l'ambiance et écrivez vos vœux.",
+      tPhotoBad: "Photo non reconnue. Essayez une autre image (JPEG ou PNG).",
+      tPhotoFail: "L'envoi de la photo a échoué. Vérifiez votre connexion et réessayez.",
+      tVoiceFail: "L'envoi du message vocal a échoué. Vérifiez votre connexion et réessayez.",
+      tLinkFail: "Impossible de créer le lien. Réessayez.",
+      tLinkReady: "Votre lien est prêt !",
+      tGroupFail: "La création de la carte à plusieurs a échoué. Réessayez.",
+      tGroupReady: "Votre carte à plusieurs est prête !",
+      tCopyLink: "Lien copié ! Collez-le dans WhatsApp, SMS ou e-mail.",
+      tCopySign: "Lien pour les proches copié !",
+      tCopyFinal: "Lien final copié !",
+      tCopyCard: "Lien de la carte copié !",
+      tCopySelect: "Sélectionnez le lien puis copiez-le.",
+      someone: "Quelqu'un",
+      shareSingle: "{to} vous a envoyé une carte de vœux !\nOuvrez-la ici : {link}",
+      shareSingleNoTo: "Vous avez un message surprise !\nOuvrez-le ici : {link}",
+      shareSubject: "{to} — Une carte de vœux pour vous",
+      shareSubjectNoTo: "Une carte de vœux pour vous",
+      inviteTextTo: "{from} vous invite à signer une carte de vœux pour {to}.\nAjoutez votre message ici : {link}",
+      inviteText: "{from} vous invite à signer une carte de vœux.\nAjoutez votre message ici : {link}",
+      inviteSubject: "Signez une carte de vœux",
+      finalText: "{to} : une carte de vœux signée par plusieurs proches vous attend !\nOuvrez-la ici : {link}",
+      finalTextNoTo: "Une carte de vœux signée par plusieurs proches vous attend !\nOuvrez-la ici : {link}",
+      docReceived: "{to}vous a envoyé une carte de vœux",
+      docSign: "Signez la carte",
+      docStats: "Suivi de ma carte",
+      qrUnavailable: "QR code indisponible sur ce navigateur.",
+      qrTooLong: "Lien trop long pour un QR code.",
+      qrFail: "Impossible de créer le QR code.",
+      dlNone: "Aucune carte à télécharger.",
+      dlPrep: "Préparation de l'image…",
+      dlFail: "Le téléchargement a échoué. Réessayez.",
+      dlDone: "Image de votre carte téléchargée !",
+      dlVoice: "Message vocal inclus",
+      dlGroupHead: "Les messages de vos proches",
+      dlFooter: "Ma Carte de Vœux",
+      tplTitle: "x"
+    },
+    en: {
+      metaDesc: "Create a Christmas or New Year greeting card with the picture and message you like, then share it with a link.",
+      docTitle: "My Greeting Card — Christmas & New Year",
+      brandSub: "Christmas & New Year",
+      kicker: "A surprise message in one link",
+      heroTitle: "Send wishes that <em>bring joy</em> to open",
+      heroP: "Pick a Christmas or New Year picture, write your message freely, then share the link. The person you send it to will discover the card with one click.",
+      step1: "Choose a picture",
+      hint1: "Eight preset designs: five for Christmas, three for New Year. Or choose “My photo” to use a picture from your phone.",
+      themeNoel: "Christmas mood",
+      themeNouvelan: "New Year mood",
+      themeShortNoel: "Christmas",
+      themeShortNouvelan: "New Year",
+      changePhoto: "Change photo",
+      addPhoto: "Add my photo",
+      addPhotoSub: "from your phone",
+      myPhoto: "My photo",
+      customAria: "Use my photo from my phone",
+      img_sapin: "Magic Christmas tree",
+      img_village: "Snowy village",
+      img_dessin: "Cartoon Christmas",
+      img_bonhomme: "Snowman",
+      img_cadeaux: "Christmas gifts",
+      img_feux: "Fireworks",
+      img_ville: "Festive city",
+      img_champagne: "Champagne & confetti",
+      imgAlt: "Greeting card — {name}",
+      imgAltPhoto: "Photo on the greeting card",
+      step2: "Write your wishes",
+      toLabel: "For whom?",
+      toSmall: "(recipient's first name)",
+      toPh: "Alex",
+      msgLabel: "Your message",
+      msgSmall: "(unlimited, line breaks allowed)",
+      msgPh: "Write your warmest wishes here…",
+      fromLabel: "From",
+      fromSmall: "(your first name)",
+      fromPh: "Your first name",
+      msgCountOne: "1 character — no limit",
+      msgCount: "{n} characters — no limit",
+      msgWarnLong: "Very long message: the link will be very long.",
+      chipIdeas: "Ideas:",
+      chipLabel: "Suggestion {n}",
+      step3: "Add a personal touch",
+      step3small: "(optional)",
+      hint3: "These options are optional: pick none, one or all of them.",
+      voiceTitle: "Voice message",
+      voiceSmall: "· 15 seconds max",
+      voiceNote: "Say a few words in your own voice.",
+      voiceDel: "Delete",
+      recIdle: "Record",
+      recStop: "Stop",
+      recWorking: "Recording… {s} s / 15 s",
+      recSaved: "Voice message recorded!",
+      recTooShort: "Recording too short or too long. Try again.",
+      recDenied: "Microphone not allowed. Allow the microphone or continue without a voice message.",
+      recUnsupported: "Your browser cannot record voice. You can continue without it.",
+      recImpossible: "Recording is not possible in this browser.",
+      groupTitle: "Group card",
+      groupDesc: "Several people each add their message, one after another. You share a link to sign, then the final link to the recipient.",
+      step4: "Choose a music",
+      hint4: "A short Christmas melody will play when your card opens. Click Listen to hear it before sending.",
+      music_none: "No music",
+      musicdesc_none: "A silent card",
+      music_vent: "Jingle Bells",
+      musicdesc_vent: "Joyful and lively tune",
+      music_sapin: "O Christmas Tree",
+      musicdesc_sapin: "Soft and traditional",
+      music_douce: "Silent Night",
+      musicdesc_douce: "Calm and soothing",
+      music_joyeux: "We Wish You a Merry Christmas",
+      musicdesc_joyeux: "Festive and cheerful",
+      music_anges: "Angels We Have Heard on High",
+      musicdesc_anges: "The famous Gloria",
+      music_ne: "He Is Born",
+      musicdesc_ne: "Soft and joyful",
+      music_rois: "March of the Kings",
+      musicdesc_rois: "Majestic and stately",
+      play: "Listen",
+      stop: "Stop",
+      genBtn: "Create my card and link",
+      genPhoto: "Sending photo…",
+      genVoice: "Sending voice message…",
+      genGroup: "Creating the group card…",
+      copy: "Copy",
+      openCard: "See my card",
+      openPage: "Open",
+      email: "E-mail",
+      qrCode: "QR code",
+      opens: "Opens",
+      resTitleSingle: "Your link is ready!",
+      resIntroSingle: "Send this link to <strong>{to}</strong>. When they open it, they will discover their surprise card.",
+      resTitleGroup: "Your group card is ready!",
+      resIntroGroup: "Share the first link with the people who should sign the card. When everyone has signed, send the second link to the recipient.",
+      resIntroGroupTo: "Share the first link with the people who should sign the card for <strong>{to}</strong>. When everyone has signed, send the second link to the recipient.",
+      resLab1: "1. Link to send to your loved ones so they sign the card:",
+      resLab2: "2. When everyone has signed, send this link to the recipient:",
+      groupNote: "The final card holds your message and the messages of all your loved ones.",
+      qrCaption: "Scan this code with a phone camera to open the card.",
+      pvLabel: "Live preview",
+      pvTo: "To …",
+      pvMsg: "Your message will appear here…",
+      pvVoice: "Voice message included",
+      dlPreviewBtn: "Download this card",
+      menuBtn: "Customise",
+      menuTitle: "Customise my card",
+      menuHint: "Tap a step to go straight to it.",
+      drOptions: "Options",
+      drCreateHint: "Create the card link",
+      drEmpty: "Empty message",
+      drNone: "None",
+      sceneKicker: "A surprise message is waiting for you",
+      forLabel: "For",
+      you: "you",
+      cardTo: "To {to}",
+      cardFrom: "With love,",
+      sceneFrom: "<strong>{who}</strong> sent you",
+      sceneFromPlural: "<strong>{who}</strong> sent you",
+      sceneYouGot: "You received",
+      sceneCardTail: " a greeting card",
+      sceneWait: "<br>It is waiting just for you!",
+      sceneAnd: " and ",
+      sceneOneLoved: "a loved one",
+      sceneNLoved: "{n} loved ones",
+      sceneAnonOne: "A loved one",
+      sceneAnonMany: "{n} loved ones",
+      openCardBtn: "Open my card",
+      replayBtn: "Reopen the gift",
+      dlCardBtn: "Download my card",
+      createMine: "Create my card",
+      afterA: "Did you like it?",
+      afterLink: "Now send your own surprise message",
+      errorTitle: "Oops…",
+      errorP: "This card link is incomplete or damaged. Ask the sender to send the link again.",
+      groupHead: "Messages from your loved ones",
+      voiceAria: "Voice message from the sender",
+      signKicker: "Group card",
+      signTitle: "Add your message",
+      signSubFromTo: "<strong>{from}</strong> invites you to add your message to this card for <strong>{to}</strong>.",
+      signSubFrom: "<strong>{from}</strong> invites you to add your message to this card.",
+      signSubTo: "You are invited to add your message to this card for <strong>{to}</strong>.",
+      signSubPlain: "You are invited to add your message to this card.",
+      signFormTitle: "Your message",
+      signHint: "Your first name and message will be added to the card.",
+      signNameLabel: "Your first name",
+      signNamePh: "Your first name",
+      signMsgLabel: "Your message",
+      signMsgPh: "Write your message…",
+      signBtn: "Sign the card",
+      signBusy: "Sending…",
+      signNeedName: "Write your first name.",
+      signNeedMsg: "Write your message.",
+      signThanks: "Thank you {name}! Your message is added.",
+      signFail: "Sending failed. Check your connection and try again.",
+      signOkTitle: "Thank you, your message is added!",
+      signOkP: "The full card now shows your message. The organiser will then send the final link to the recipient.",
+      signViewBtn: "See the full card",
+      signAddBtn: "Add another message",
+      signErrP: "This group card does not exist or the link is damaged. Ask the organiser to send the link again.",
+      statsKicker: "My card opens",
+      statsH1: "Your card has been opened",
+      statsTimeOne: "time",
+      statsTimes: "times",
+      statsNote: "The counter goes up when the recipient clicks “Open my card”. Reload this page to see the latest number.",
+      statsErrP: "This tracking page does not exist or the link is damaged.",
+      footer: "My Greeting Card · Your wishes travel in the link. Only the chosen files (photo, voice message) and group cards are stored for display.",
+      close: "Close",
+      musicOn: "Turn music off",
+      musicOff: "Play the music",
+      tNeedInput: "Write at least your message or the first name.",
+      tNeedPhoto: "Add your photo first.",
+      tPhotoPrep: "Preparing the photo…",
+      tPhotoAdded: "Photo added! Choose the mood and write your wishes.",
+      tPhotoBad: "Photo not recognised. Try another image (JPEG or PNG).",
+      tPhotoFail: "Sending the photo failed. Check your connection and try again.",
+      tVoiceFail: "Sending the voice message failed. Check your connection and try again.",
+      tLinkFail: "Could not create the link. Try again.",
+      tLinkReady: "Your link is ready!",
+      tGroupFail: "Creating the group card failed. Try again.",
+      tGroupReady: "Your group card is ready!",
+      tCopyLink: "Link copied! Paste it in WhatsApp, SMS or e-mail.",
+      tCopySign: "Link for your loved ones copied!",
+      tCopyFinal: "Final link copied!",
+      tCopyCard: "Card link copied!",
+      tCopySelect: "Select the link and copy it.",
+      someone: "Someone",
+      shareSingle: "{to} sent you a greeting card!\nOpen it here: {link}",
+      shareSingleNoTo: "You have a surprise message!\nOpen it here: {link}",
+      shareSubject: "{to} — A greeting card for you",
+      shareSubjectNoTo: "A greeting card for you",
+      inviteTextTo: "{from} invites you to sign a greeting card for {to}.\nAdd your message here: {link}",
+      inviteText: "{from} invites you to sign a greeting card.\nAdd your message here: {link}",
+      inviteSubject: "Sign a greeting card",
+      finalText: "{to}: a greeting card signed by several loved ones is waiting for you!\nOpen it here: {link}",
+      finalTextNoTo: "A greeting card signed by several loved ones is waiting for you!\nOpen it here: {link}",
+      docReceived: "{to}you received a greeting card",
+      docSign: "Sign the card",
+      docStats: "My card opens",
+      qrUnavailable: "QR code not available on this browser.",
+      qrTooLong: "Link too long for a QR code.",
+      qrFail: "Could not create the QR code.",
+      dlNone: "No card to download.",
+      dlPrep: "Preparing the image…",
+      dlFail: "The download failed. Try again.",
+      dlDone: "Your card image is downloaded!",
+      dlVoice: "Voice message included",
+      dlGroupHead: "Messages from your loved ones",
+      dlFooter: "My Greeting Card",
+      tplTitle: "x"
+    }
   };
 
-  /* ================= musiques de Noël (courtes mélodies jouées par le site) ================= */
+  var LANG = (function(){
+    try {
+      var s = localStorage.getItem('cv_lang');
+      if (s === 'fr' || s === 'en') return s;
+    } catch(e){}
+    var nav = (navigator.language || 'fr').toLowerCase();
+    return nav.indexOf('en') === 0 ? 'en' : 'fr';
+  })();
+
+  function t(key, vars){
+    var s = (I18N[LANG] && I18N[LANG][key]);
+    if (s === undefined) s = I18N.fr[key];
+    if (s === undefined) s = key;
+    if (vars) {
+      s = String(s).replace(/\{(\w+)\}/g, function(_, n){ return vars[n] !== undefined ? vars[n] : ''; });
+    }
+    return String(s);
+  }
+  function setLang(l){
+    if (l !== 'fr' && l !== 'en') return;
+    if (l === LANG) return;
+    LANG = l;
+    try { localStorage.setItem('cv_lang', l); } catch(e){}
+    location.reload();
+  }
+  function ic(name, cls){
+    return '<svg class="ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  }
+  function applyLang(){
+    document.documentElement.lang = LANG;
+    document.title = t('docTitle');
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', t('metaDesc'));
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-html]'), function(el){ el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function(el){ el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+    Array.prototype.forEach.call(document.querySelectorAll('.lang-switch button[data-lang]'), function(b){ b.classList.toggle('on', b.getAttribute('data-lang') === LANG); });
+  }
+  function mountLangSwitch(){
+    Array.prototype.forEach.call(document.querySelectorAll('.lang-switch button[data-lang]'), function(b){
+      b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); });
+    });
+  }
+  function floatingLangSwitch(){
+    var box = document.createElement('div');
+    box.className = 'lang-switch floating';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Langue / Language');
+    box.style.cssText = 'position:fixed; top:14px; right:14px; z-index:46; box-shadow:0 8px 22px rgba(0,0,0,.35)';
+    box.innerHTML = '<button type="button" data-lang="fr"' + (LANG === 'fr' ? ' class="on"' : '') + '>FR</button>' +
+      '<button type="button" data-lang="en"' + (LANG === 'en' ? ' class="on"' : '') + '>EN</button>';
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-lang]'), function(b){
+      b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); });
+    });
+    document.body.appendChild(box);
+  }
+
+  /* ================= visuels prédéfinis ================= */
+  var IMAGES = [
+    { id:'sapin',     theme:'noel',     src:'assets/noel-sapin.jpg' },
+    { id:'village',   theme:'noel',     src:'assets/noel-village.jpg' },
+    { id:'dessin',    theme:'noel',     src:'assets/noel-dessin.jpg' },
+    { id:'bonhomme',  theme:'noel',     src:'assets/noel-bonhomme.svg' },
+    { id:'cadeaux',   theme:'noel',     src:'assets/noel-cadeaux.svg' },
+    { id:'feux',      theme:'nouvelan', src:'assets/nouvelan-feux.svg' },
+    { id:'ville',     theme:'nouvelan', src:'assets/nouvelan-ville.jpg' },
+    { id:'champagne', theme:'nouvelan', src:'assets/nouvelan-champagne.svg' }
+  ];
+  var THEMES = {
+    noel:     { labelKey:'themeShortNoel',     titleKey:'xmasTitle',    icon:'tree' },
+    nouvelan: { labelKey:'themeShortNouvelan', titleKey:'newyearTitle', icon:'sparkles' }
+  };
+  I18N.fr.xmasTitle = "Joyeux Noël !";
+  I18N.fr.newyearTitle = "Bonne Année !";
+  I18N.en.xmasTitle = "Merry Christmas!";
+  I18N.en.newyearTitle = "Happy New Year!";
+
+  function imgName(img){ return t('img_' + img.id); }
+  function themeOf(key){ return THEMES[key] || THEMES.noel; }
+  function themeLabel(key){ return t(themeOf(key).labelKey); }
+  function themeTitle(key){ return t(themeOf(key).titleKey); }
+
+  /* ================= musiques (courtes mélodies jouées par le site) ================= */
   var MUSIC = {
-    none:    { label:'Sans musique', emoji:'🔕', desc:'Une carte silencieuse', notes:'' },
-    vent:    { label:'Vive le Vent', emoji:'🛷', desc:'Mélodie joyeuse et rythmée', beat:0.34, bell:true,
-               notes:'E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:0.5 E4:4 F4:1 F4:1 F4:1.5 F4:0.5 F4:1 E4:1 E4:1 E4:0.5 E4:0.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 R:1' },
-    sapin:   { label:'Mon Beau Sapin', emoji:'🎄', desc:'Douce et traditionnelle', beat:0.42,
-               notes:'G3:1 C4:1.5 C4:0.5 C4:0.5 C4:0.5 D4:1 E4:2 E4:0.5 E4:0.5 D4:1 C4:1 D4:1 E4:2 D4:1 C4:1 C4:1 D4:1 E4:2 D4:1 C4:1 C4:2 R:1' },
-    douce:   { label:'Douce Nuit', emoji:'🌙', desc:'Calme et apaisante', beat:0.5,
-               notes:'G4:1.5 A4:0.5 G4:1 E4:3 G4:1.5 A4:0.5 G4:1 E4:3 D5:1.5 D5:0.5 B4:1 C5:3 C5:1.5 C5:0.5 G4:1 A4:3 A4:1.5 A4:0.5 C5:1 B4:3 G4:1.5 A4:0.5 G4:1 E4:3 A4:1.5 A4:0.5 C5:1 B4:3 G4:1.5 A4:0.5 G4:1 E4:3 R:1' },
-    joyeux:  { label:'Un joyeux Noël', emoji:'🎅', desc:'Festive et entraînante', beat:0.4, bell:true,
-               notes:'D4:1 G4:1 G4:1 A4:1 G4:1 F#4:1 E4:2 D4:1 G4:1 G4:1 A4:1 G4:1 F#4:1 E4:2 D4:1 G4:1 G4:1 A4:1 G4:1 F#4:1 E4:1 G4:1 G4:1 F#4:1 E4:1 D4:1 D4:1 G4:1 G4:1 A4:1 G4:1 F#4:1 E4:3 R:1' },
-    anges:   { label:'Les Anges dans nos campagnes', emoji:'👼', desc:'Le célèbre Gloria', beat:0.36, bell:true,
-               notes:'G4:1 G4:1 A4:1 B4:1 B4:1 A4:1 G4:2 D4:1 G4:1 A4:1 B4:1 C5:1 B4:1 A4:2 B4:1 B4:1 A4:1 G4:1 A4:1 G4:1 F#4:2 G4:1 G4:1 A4:1 B4:1 B4:1 A4:1 G4:2 B4:1 A4:1 G4:1.5 A4:0.5 B4:1 A4:1 G4:3 R:1' },
-    ne:      { label:'Il est né le divin enfant', emoji:'👶', desc:'Douce et joyeuse', beat:0.38, bell:true,
-               notes:'D4:1 D4:1 E4:1 D4:1 B3:1 D4:1 G4:2 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:2 D4:1 D4:1 E4:1 D4:1 B3:1 D4:1 G4:1.5 F#4:0.5 E4:1 D4:1 C4:1 B3:1 A3:1 B3:1 G3:3 R:1' },
-    rois:    { label:'La Marche des Rois', emoji:'👑', desc:'Solennelle et majestueuse', beat:0.42,
-               notes:'D4:2 D4:1 E4:1 F4:2 E4:1 D4:1 C#4:2 D4:2 A3:2 D4:1 E4:1 F4:2 G4:1 F4:1 E4:2 D4:2 D4:1 C#4:1 D4:2 E4:1 F4:1 G4:2 F4:1 E4:1 D4:4 R:1' }
+    none:  { icon:'mute',    notes:'' },
+    vent:  { icon:'bell',    beat:0.34, bell:true,
+             notes:'E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:0.5 E4:4 F4:1 F4:1 F4:1.5 F4:0.5 F4:1 E4:1 E4:1 E4:0.5 E4:0.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 R:1' },
+    sapin: { icon:'tree',    beat:0.42,
+             notes:'G3:1 C4:1.5 C4:0.5 C4:0.5 C4:0.5 D4:1 E4:2 E4:0.5 E4:0.5 D4:1 C4:1 D4:1 E4:2 D4:1 C4:1 C4:1 D4:1 E4:2 D4:1 C4:1 C4:2 R:1' },
+    douce: { icon:'moon',    beat:0.5,
+             notes:'G4:1.5 A4:0.5 G4:1 E4:3 G4:1.5 A4:0.5 G4:1 E4:3 D5:1.5 D5:0.5 B4:1 C5:3 C5:1.5 C5:0.5 G4:1 A4:3 A4:1.5 A4:0.5 C5:1 B4:3 G4:1.5 A4:0.5 G4:1 E4:3 A4:1.5 A4:0.5 C5:1 B4:3 G4:1.5 A4:0.5 G4:1 E4:3 R:1' },
+    joyeux:{ icon:'star',    beat:0.4, bell:true,
+             notes:'D4:1 G4:1 G4:1 A4:1 G4:1 F#4:1 E4:2 D4:1 G4:1 G4:1 A4:1 G4:1 F#4:1 E4:2 D4:1 G4:1 G4:1 A4:1 G4:1 F#4:1 E4:1 G4:1 G4:1 F#4:1 E4:1 D4:1 D4:1 G4:1 G4:1 A4:1 G4:1 F#4:1 E4:3 R:1' },
+    anges: { icon:'sparkles', beat:0.36, bell:true,
+             notes:'G4:1 G4:1 A4:1 B4:1 B4:1 A4:1 G4:2 D4:1 G4:1 A4:1 B4:1 C5:1 B4:1 A4:2 B4:1 B4:1 A4:1 G4:1 A4:1 G4:1 F#4:2 G4:1 G4:1 A4:1 B4:1 B4:1 A4:1 G4:2 B4:1 A4:1 G4:1.5 A4:0.5 B4:1 A4:1 G4:3 R:1' },
+    ne:    { icon:'heart',   beat:0.38, bell:true,
+             notes:'D4:1 D4:1 E4:1 D4:1 B3:1 D4:1 G4:2 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:2 D4:1 D4:1 E4:1 D4:1 B3:1 D4:1 G4:1.5 F#4:0.5 E4:1 D4:1 C4:1 B3:1 A3:1 B3:1 G3:3 R:1' },
+    rois:  { icon:'crown',   beat:0.42,
+             notes:'D4:2 D4:1 E4:1 F4:2 E4:1 D4:1 C#4:2 D4:2 A3:2 D4:1 E4:1 F4:2 G4:1 F4:1 E4:2 D4:2 D4:1 C#4:1 D4:2 E4:1 F4:1 G4:2 F4:1 E4:1 D4:4 R:1' }
   };
   var MUSIC_ORDER = ['none','vent','sapin','douce','joyeux','anges','ne','rois'];
+  function musicLabel(id){ return t('music_' + id); }
+  function musicDesc(id){ return t('musicdesc_' + id); }
 
   /* ================= idées de messages ================= */
   var TEMPLATES = {
-    noel: [
-      "🎄 En cette fête de Noël, je te souhaite de tout cœur une merveilleuse journée, entouré(e) de ceux que tu aimes. Que tous tes vœux se réalisent !",
-      "✨ Que la magie de Noël apporte joie, santé et bonheur dans ta maison. Passe de belles fêtes !",
-      "🎅 Noël est le moment parfait pour dire merci d'être là. Je te souhaite un Joyeux Noël plein de douceur et de rires.",
-      "🔔 Que la chaleur de Noël réchauffe ton cœur et que chaque cadeau t'apporte un peu de bonheur. Joyeux Noël !"
-    ],
-    nouvelan: [
-      "🎆 Je te souhaite une merveilleuse année, pleine de joie, de réussite et de beaux moments. Bonne année !",
-      "🥂 Que cette nouvelle année t'apporte tout ce que tu désires : santé, bonheur et réussite. Meilleurs vœux !",
-      "✨ On laisse derrière nous tout ce qui pèse et on garde le meilleur. Je te souhaite une année lumineuse et pleine de surprises.",
-      "🎉 Merci d'être une si belle personne. Que cette nouvelle année te réserve mille bonheurs. Bonne année !"
-    ]
+    fr: {
+      noel: [
+        "En cette fête de Noël, je te souhaite de tout cœur une merveilleuse journée, entouré(e) de ceux que tu aimes. Que tous tes vœux se réalisent !",
+        "Que la magie de Noël apporte joie, santé et bonheur dans ta maison. Passe de belles fêtes !",
+        "Noël est le moment parfait pour dire merci d'être là. Je te souhaite un Joyeux Noël plein de douceur et de rires.",
+        "Que la chaleur de Noël réchauffe ton cœur et que chaque cadeau t'apporte un peu de bonheur. Joyeux Noël !"
+      ],
+      nouvelan: [
+        "Je te souhaite une merveilleuse année, pleine de joie, de réussite et de beaux moments. Bonne année !",
+        "Que cette nouvelle année t'apporte tout ce que tu désires : santé, bonheur et réussite. Meilleurs vœux !",
+        "On laisse derrière nous tout ce qui pèse et on garde le meilleur. Je te souhaite une année lumineuse et pleine de surprises.",
+        "Merci d'être une si belle personne. Que cette nouvelle année te réserve mille bonheurs. Bonne année !"
+      ]
+    },
+    en: {
+      noel: [
+        "This Christmas, I wish you with all my heart a wonderful day surrounded by the people you love. May all your wishes come true!",
+        "May the magic of Christmas bring joy, health and happiness into your home. Have a lovely holiday!",
+        "Christmas is the perfect time to say thank you for being there. I wish you a Merry Christmas full of warmth and laughter.",
+        "May the warmth of Christmas fill your heart and every gift bring you a little happiness. Merry Christmas!"
+      ],
+      nouvelan: [
+        "I wish you a wonderful year, full of joy, success and beautiful moments. Happy New Year!",
+        "May this new year bring you everything you wish for: health, happiness and success. Best wishes!",
+        "We leave behind what weighs us down and keep the best. I wish you a bright year full of surprises.",
+        "Thank you for being such a wonderful person. May this new year bring you a thousand joys. Happy New Year!"
+      ]
+    }
   };
 
   var DEFAULT_IMG = IMAGES[0];
-  var state = { imgId: DEFAULT_IMG.id, customTheme:'noel', photo:null, to:'', from:'', msg:'', music:'none', sigData:null, voice:null, group:false };
+  var state = { imgId: DEFAULT_IMG.id, customTheme:'noel', photo:null, to:'', from:'', msg:'', music:'none', voice:null, group:false };
   var Rec = { mr:null, stream:null, chunks:[], timer:null, startedAt:0, mime:'' };
+  var currentCard = null;
 
   function $(id){ return document.getElementById(id); }
-  function chosenImage(){ return IMAGES.filter(function(i){return i.id===state.imgId;})[0] || null; }
+  function chosenImage(){ return IMAGES.filter(function(i){ return i.id === state.imgId; })[0] || null; }
   function chosenThemeKey(){
     var img = chosenImage();
     if (img) return img.theme;
     return state.customTheme === 'nouvelan' ? 'nouvelan' : 'noel';
   }
-  function themeOf(key){ return THEMES[key] || THEMES.noel; }
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; });
   }
@@ -152,17 +660,14 @@
       }
       function tick(){
         if (myGen !== self.gen) return;
-        // l'onglet a dormi : on reprend maintenant, sans rattraper le retard
         if (nextLoop < ctx.currentTime - 0.5) nextLoop = ctx.currentTime + 0.15;
         while (nextLoop < ctx.currentTime + 2.0) {
           scheduleLoop(nextLoop);
           nextLoop += total;
         }
-        // on oublie les notes déjà terminées
         var cutoff = ctx.currentTime - 0.5;
         self.nodes = self.nodes.filter(function(x){ return x.end > cutoff; });
       }
-      // plusieurs tours d'avance pour un démarrage immédiat
       for (var k = 0; k < 6; k++) tick();
       this.timer = setInterval(tick, 400);
       notifyMusicState();
@@ -207,7 +712,6 @@
       if (!ctx) return;
       try {
         var t0 = ctx.currentTime + 0.02;
-        // papier cadeau déchiré
         var len = Math.floor(ctx.sampleRate * 0.42);
         var buf = ctx.createBuffer(1, len, ctx.sampleRate);
         var d = buf.getChannelData(0);
@@ -224,7 +728,6 @@
         g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.42);
         src.connect(bp); bp.connect(g); g.connect(ctx.destination);
         src.start(t0); src.stop(t0 + 0.45);
-        // grelots qui montent
         var freqs = [1318.5, 1568, 1760, 2093, 2637];
         for (var k = 0; k < 14; k++) {
           this.jingle(freqs[k % freqs.length], t0 + 0.36 + k * 0.052, 0.5 - k * 0.02);
@@ -252,15 +755,15 @@
       var id = b.getAttribute('data-music-play');
       var on = playing === id;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.textContent = on ? '⏸ Arrêter' : '▶ Écouter';
+      b.innerHTML = ic(on ? 'stop' : 'play') + '<span>' + escapeHtml(on ? t('stop') : t('play')) + '</span>';
     });
     var fab = $('musicFab');
     if (fab) {
       var onFab = !!playing;
       fab.setAttribute('data-playing', onFab ? '1' : '0');
-      fab.textContent = onFab ? '🔊' : '🔇';
-      fab.title = onFab ? 'Couper la musique' : 'Écouter la musique';
-      fab.setAttribute('aria-label', onFab ? 'Couper la musique' : 'Écouter la musique');
+      fab.innerHTML = ic(onFab ? 'sound' : 'mute');
+      fab.title = onFab ? t('musicOn') : t('musicOff');
+      fab.setAttribute('aria-label', onFab ? t('musicOn') : t('musicOff'));
     }
   }
 
@@ -287,12 +790,12 @@
         w.write(bytes); w.close();
         var buf = await new Response(cs.readable).arrayBuffer();
         return 'z' + bytesToB64u(new Uint8Array(buf));
-      } catch(e){ /* sans compression */ }
+      } catch(e){}
     }
     return 'p' + bytesToB64u(bytes);
   }
   async function decodeData(code){
-    if (!code || code.length < 2) throw new Error('lien vide');
+    if (!code || code.length < 2) throw new Error('empty link');
     var kind = code.charAt(0);
     var bytes = b64uToBytes(code.slice(1));
     if (kind === 'z') {
@@ -301,13 +804,12 @@
       w.write(bytes); w.close();
       bytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
     } else if (kind !== 'p') {
-      throw new Error('format inconnu');
+      throw new Error('unknown format');
     }
     return JSON.parse(new TextDecoder().decode(bytes));
   }
 
   /* ================= remplissage d'une carte ================= */
-  // Adresse d'un fichier stocké : URL Vercel Blob, ou identifiant court (R2 / aperçu)
   function assetSrc(ref, kind){
     if (!ref) return null;
     return /^https:\/\//.test(ref) ? ref : 'api/' + kind + '/' + encodeURIComponent(ref);
@@ -321,18 +823,20 @@
       else photoSrc = assetSrc(data.photo, 'photo');
       return {
         src: photoSrc,
-        alt: 'Photo de la carte de vœux',
+        alt: t('imgAltPhoto'),
         themeKey: themeKey,
         theme: themeOf(themeKey),
+        label: themeLabel(themeKey),
+        title: themeTitle(themeKey),
         fallback: DEFAULT_IMG.src,
         fallbackCaption: true
       };
     }
     var img = IMAGES.filter(function(i){ return i.id === data.imgId; })[0] || DEFAULT_IMG;
-    return { src: img.src, alt: 'Carte de vœux — ' + img.name, themeKey: img.theme, theme: themeOf(img.theme), fallback: null };
+    return { src: img.src, alt: t('imgAlt', { name: imgName(img) }), themeKey: img.theme, theme: themeOf(img.theme), label: themeLabel(img.theme), title: themeTitle(img.theme), fallback: null };
   }
 
-  function fillCard(prefix, data, localPhotoUrl, localSig, localVoice){
+  function fillCard(prefix, data, localPhotoUrl, localVoice){
     var r = resolveCard(data, localPhotoUrl);
     var imgEl = $(prefix + 'Img');
     imgEl.onerror = function(){
@@ -343,7 +847,7 @@
     };
     imgEl.src = r.src;
     imgEl.alt = r.alt;
-    $(prefix + 'Ribbon').textContent = r.theme.emoji + ' ' + r.theme.label;
+    $(prefix + 'Ribbon').innerHTML = ic(r.theme.icon) + '<span>' + escapeHtml(r.label) + '</span>';
 
     // animation sur l'image : neige qui tombe (Noël) ou étoiles qui scintillent (Nouvel An)
     var wrap = imgEl.parentNode;
@@ -358,7 +862,7 @@
         var nDots = spark ? 12 : 15;
         for (var k = 0; k < nDots; k++) {
           var dot = document.createElement('i');
-          var sz = (spark ? 3 + Math.random() * 4 : 3 + Math.random() * 4).toFixed(1);
+          var sz = (3 + Math.random() * 4).toFixed(1);
           dot.style.width = dot.style.height = sz + 'px';
           if (spark) {
             dot.style.left = (6 + Math.random() * 88).toFixed(1) + '%';
@@ -379,44 +883,35 @@
     var to = (data.to || '').trim();
     var from = (data.from || '').trim();
     var msg = (data.msg || '').trim();
-    $(prefix + 'To').textContent = 'À ' + (to || '…');
-    $(prefix + 'Title').textContent = r.theme.title;
+    $(prefix + 'To').textContent = to ? t('cardTo', { to: to }) : t('pvTo');
+    $(prefix + 'Title').textContent = r.title;
 
     var msgEl = $(prefix + 'Msg');
     if (prefix === 'pv') {
-      msgEl.textContent = msg || 'Votre message apparaîtra ici…';
+      msgEl.textContent = msg || t('pvMsg');
       msgEl.classList.toggle('placeholder', !msg);
     } else {
-      msgEl.textContent = msg || r.theme.title;
+      msgEl.textContent = msg || r.title;
       msgEl.classList.remove('placeholder');
     }
-    $(prefix + 'From').innerHTML = from ? 'Avec affection,<br><strong>' + escapeHtml(from) + ' ' + r.theme.emoji + '</strong>' : '';
+    $(prefix + 'From').innerHTML = from ? escapeHtml(t('cardFrom')) + '<br><strong>' + escapeHtml(from) + '</strong>' : '';
 
     var mEl = $(prefix + 'Music');
     var track = MUSIC[data.music];
     if (mEl) {
       if (track && track.notes) {
         mEl.hidden = false;
-        mEl.textContent = track.emoji + ' ' + track.label;
+        mEl.innerHTML = ic(track.icon) + '<span>' + escapeHtml(musicLabel(data.music)) + '</span>';
       } else {
         mEl.hidden = true;
-        mEl.textContent = '';
+        mEl.innerHTML = '';
       }
     }
 
-    // signature au doigt
-    var sigEl = $(prefix + 'Sig');
-    if (sigEl) {
-      var sigSrc = localSig || assetSrc(data.sig, 'photo');
-      if (sigSrc) { sigEl.src = sigSrc; sigEl.hidden = false; }
-      else { sigEl.hidden = true; sigEl.removeAttribute('src'); }
-    }
-
-    // message vocal
     var voiceEl = $(prefix + 'Voice');
     var vAudio = $(prefix + 'VoiceAudio');
     if (voiceEl) {
-      var vSrc = localVoice || assetSrc(data.voice, 'voice');
+      var vSrc = localVoice || (data.voice ? assetSrc(data.voice, 'voice') : null);
       if (vSrc) { voiceEl.hidden = false; if (vAudio) vAudio.src = vSrc; }
       else { voiceEl.hidden = true; if (vAudio) vAudio.removeAttribute('src'); }
     }
@@ -429,23 +924,21 @@
 
     var gallery = $('gallery');
     IMAGES.forEach(function(img){
-      var th = themeOf(img.theme);
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'thumb' + (img.id === state.imgId ? ' selected' : '');
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', img.id === state.imgId ? 'true' : 'false');
-      b.setAttribute('aria-label', img.name + ' (' + th.label + ')');
+      b.setAttribute('aria-label', imgName(img) + ' (' + themeLabel(img.theme) + ')');
       b.dataset.id = img.id;
       b.innerHTML = '<img src="' + img.src + '" alt="" loading="lazy">' +
-        '<span class="tag ' + img.theme + '">' + th.emoji + ' ' + th.label + '</span>' +
-        '<span class="name">' + escapeHtml(img.name) + '</span>' +
-        '<span class="check" aria-hidden="true">✓</span>';
+        '<span class="tag ' + img.theme + '">' + ic(themeOf(img.theme).icon) + '<span>' + escapeHtml(themeLabel(img.theme)) + '</span></span>' +
+        '<span class="name">' + escapeHtml(imgName(img)) + '</span>' +
+        '<span class="check" aria-hidden="true">' + ic('check') + '</span>';
       b.addEventListener('click', function(){ selectImage(img.id); });
       gallery.appendChild(b);
     });
 
-    // tuile « Ma photo »
     var custom = document.createElement('button');
     custom.type = 'button';
     custom.className = 'thumb custom';
@@ -453,12 +946,11 @@
     custom.dataset.id = 'custom';
     custom.setAttribute('role', 'radio');
     custom.setAttribute('aria-checked', 'false');
-    custom.setAttribute('aria-label', 'Utiliser ma photo depuis mon téléphone');
+    custom.setAttribute('aria-label', t('customAria'));
     custom.addEventListener('click', function(){ $('photoInput').click(); });
     gallery.appendChild(custom);
     renderCustomTile();
 
-    // choix de photo
     $('photoInput').addEventListener('change', function(e){
       var f = e.target.files && e.target.files[0];
       if (f) handlePhoto(f);
@@ -473,25 +965,24 @@
       });
     });
 
-    // champs
     $('to').addEventListener('input', function(e){ state.to = e.target.value; renderPreview(); });
     $('from').addEventListener('input', function(e){ state.from = e.target.value; renderPreview(); });
     $('msg').addEventListener('input', function(e){ state.msg = e.target.value; updateCount(); renderPreview(); });
     $('genBtn').addEventListener('click', generate);
     $('copyBtn').addEventListener('click', copyLink);
-    $('copySignBtn').addEventListener('click', function(){ copyTextFrom($('signLinkInput'), 'Lien pour les proches copié !'); });
-    $('copyFinalBtn').addEventListener('click', function(){ copyTextFrom($('finalLinkInput'), 'Lien final copié !'); });
-    $('signCopyBtn').addEventListener('click', function(){ copyTextFrom($('signFinalInput'), 'Lien de la carte copié !'); });
+    $('copySignBtn').addEventListener('click', function(){ copyTextFrom($('signLinkInput'), t('tCopySign')); });
+    $('copyFinalBtn').addEventListener('click', function(){ copyTextFrom($('finalLinkInput'), t('tCopyFinal')); });
+    $('signCopyBtn').addEventListener('click', function(){ copyTextFrom($('signFinalInput'), t('tCopyCard')); });
     $('qrBtn').addEventListener('click', function(e){ e.preventDefault(); showQr($('linkInput').value, $('qrBox')); });
     $('finalQrBtn').addEventListener('click', function(e){ e.preventDefault(); showQr($('finalLinkInput').value, $('qrBox')); });
-    $('dlPreviewBtn').addEventListener('click', function(){ previewDownload(); });
+    $('dlPreviewBtn').addEventListener('click', previewDownload);
     $('openBtn').addEventListener('click', function(e){
       if (!this.getAttribute('href') || this.getAttribute('href') === '#') e.preventDefault();
     });
 
-    initSignaturePad();
     initRecorder();
-    $('groupChk').addEventListener('change', function(e){ state.group = !!e.target.checked; });
+    $('groupChk').addEventListener('change', function(e){ state.group = !!e.target.checked; updateDrawerSubs(); });
+    initDrawer();
 
     renderMusicList();
     renderCustomTile();
@@ -509,14 +1000,14 @@
     tile.setAttribute('aria-checked', on ? 'true' : 'false');
     if (state.photo) {
       tile.innerHTML = '<img src="' + state.photo.dataUrl + '" alt="">' +
-        '<span class="tag noel" style="z-index:2">📷 Ma photo</span>' +
-        '<span class="nb">Ma photo</span>' +
-        '<span class="check" aria-hidden="true">✓</span>';
+        '<span class="tag noel">' + ic('camera') + '<span>' + escapeHtml(t('myPhoto')) + '</span></span>' +
+        '<span class="nb">' + escapeHtml(t('myPhoto')) + '</span>' +
+        '<span class="check" aria-hidden="true">' + ic('check') + '</span>';
     } else {
-      tile.innerHTML = '<span class="plus">📷</span>' +
-        '<span class="cta">Ajouter ma photo</span>' +
-        '<span class="cta" style="opacity:.65;font-size:.68rem">depuis votre téléphone</span>' +
-        '<span class="check" aria-hidden="true">✓</span>';
+      tile.innerHTML = '<span class="plus">' + ic('camera') + '</span>' +
+        '<span class="cta">' + escapeHtml(t('addPhoto')) + '</span>' +
+        '<span class="cta" style="opacity:.65;font-size:.68rem">' + escapeHtml(t('addPhotoSub')) + '</span>' +
+        '<span class="check" aria-hidden="true">' + ic('check') + '</span>';
     }
   }
 
@@ -530,8 +1021,8 @@
   }
 
   async function handlePhoto(file){
-    if (!/^image\//.test(file.type || '')) { toast('Choisissez une image (photo JPEG, PNG…).'); return; }
-    toast('Préparation de la photo…');
+    if (!/^image\//.test(file.type || '')) { toast(t('tPhotoBad')); return; }
+    toast(t('tPhotoPrep'));
     try {
       var res = await compressImage(file);
       state.photo = res;
@@ -545,11 +1036,11 @@
       renderThemeToggle();
       renderChips();
       renderPreview();
-      toast('Photo ajoutée ! Choisissez l\'ambiance et écrivez vos vœux.');
+      toast(t('tPhotoAdded'));
       var tg = $('themeToggle');
       if (tg && tg.scrollIntoView) tg.scrollIntoView({ behavior:'smooth', block:'nearest' });
     } catch(e){
-      toast('Photo non reconnue. Essayez une autre image (JPEG ou PNG).');
+      toast(t('tPhotoBad'));
     }
   }
 
@@ -609,13 +1100,13 @@
     box.innerHTML = '';
     var title = document.createElement('span');
     title.style.cssText = 'font-size:.78rem;color:#aab2dd;align-self:center;margin-right:2px';
-    title.textContent = 'Idées :';
+    title.textContent = t('chipIdeas');
     box.appendChild(title);
-    (TEMPLATES[themeKey] || TEMPLATES.noel).forEach(function(txt, idx){
+    (TEMPLATES[LANG] && TEMPLATES[LANG][themeKey] || TEMPLATES.fr.noel).forEach(function(txt, idx){
       var c = document.createElement('button');
       c.type = 'button';
       c.className = 'chip';
-      c.textContent = 'Proposition ' + (idx + 1);
+      c.textContent = t('chipLabel', { n: idx + 1 });
       c.title = txt;
       c.addEventListener('click', function(){
         var ta = $('msg');
@@ -645,7 +1136,7 @@
       var pick = document.createElement('button');
       pick.type = 'button';
       pick.className = 'music-pick';
-      pick.innerHTML = '<span class="dot" aria-hidden="true"></span><span><strong>' + track.emoji + ' ' + escapeHtml(track.label) + '</strong><small>' + escapeHtml(track.desc) + '</small></span>';
+      pick.innerHTML = '<span class="m-ico" aria-hidden="true">' + ic(track.icon) + '</span><span class="m-txt"><strong>' + escapeHtml(musicLabel(id)) + '</strong><small>' + escapeHtml(musicDesc(id)) + '</small></span>';
       pick.addEventListener('click', function(){ selectMusic(id); });
       row.appendChild(pick);
 
@@ -655,7 +1146,7 @@
         pb.className = 'play-btn';
         pb.setAttribute('data-music-play', id);
         pb.setAttribute('aria-pressed', 'false');
-        pb.textContent = '▶ Écouter';
+        pb.innerHTML = ic('play') + '<span>' + escapeHtml(t('play')) + '</span>';
         pb.addEventListener('click', function(ev){
           ev.stopPropagation();
           if (Audio_.playing === id) Audio_.stop();
@@ -689,137 +1180,28 @@
 
   function updateCount(){
     var n = state.msg.length;
-    $('msgInfo').textContent = n + ' caractère' + (n > 1 ? 's' : '') + ' — aucune limite';
+    $('msgInfo').textContent = n === 1 ? t('msgCountOne') : t('msgCount', { n: n });
     var len = 0;
-    try { len = new TextEncoder().encode(JSON.stringify({ v:2, i:state.imgId, t:state.to, f:state.from, m:state.msg })).length; } catch(e){}
-    $('msgWarn').textContent = len > 60000 ? '⚠ Message très long : le lien sera très long.' : '';
+    try { len = new TextEncoder().encode(JSON.stringify({ v:3, i:state.imgId, t:state.to, f:state.from, m:state.msg })).length; } catch(e){}
+    $('msgWarn').textContent = len > 60000 ? t('msgWarnLong') : '';
   }
 
   function renderPreview(){
     var data = { imgId:state.imgId, theme:state.customTheme, to:state.to, from:state.from, msg:state.msg, music:state.music, photo: state.photo ? 'local' : null };
-    fillCard('pv', data, state.photo ? state.photo.dataUrl : null, state.sigData, state.voice ? state.voice.url : null);
+    fillCard('pv', data, state.photo ? state.photo.dataUrl : null, state.voice ? state.voice.url : null);
     updateVoiceUI();
+    updateDrawerSubs();
   }
 
   function toast(msg){
-    var t = $('toast');
-    t.textContent = msg;
-    t.classList.add('show');
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+    toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2600);
   }
 
-  function setShare(wa, sms, mail, subject, text){
-    wa.href = 'https://wa.me/?text=' + encodeURIComponent(text);
-    sms.href = 'sms:?&body=' + encodeURIComponent(text);
-    mail.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
-  }
-
-  function showGroupResult(gid, to, from, base){
-    var signLink = base + '#s=' + gid;
-    var finalLink = base + '#g=' + gid;
-    $('resultTitle').textContent = 'Votre carte à plusieurs est prête !';
-    $('resultIntro').innerHTML = 'Partagez le premier lien avec les personnes qui doivent signer la carte' + (to ? ' pour <strong>' + escapeHtml(to) + '</strong>' : '') + '. Quand tout le monde a signé, envoyez le second lien au destinataire.';
-    $('singleBlock').hidden = true;
-    $('groupBlock').hidden = false;
-    $('signLinkInput').value = signLink;
-    $('finalLinkInput').value = finalLink;
-    $('signOpenBtn').href = signLink;
-    $('finalOpenBtn').href = finalLink;
-    var inviteText = '🎁 ' + (from || 'Quelqu\'un') + ' vous invite à signer une carte de vœux' + (to ? ' pour ' + to : '') + '.\nAjoutez votre message ici : ' + signLink;
-    setShare($('signWaBtn'), $('signSmsBtn'), $('signMailBtn'), 'Signez une carte de vœux 🎁', inviteText);
-    var finalText = '🎁 ' + (to || 'Vous avez un message surprise') + ' : une carte de vœux signée par plusieurs proches vous attend !\nOuvrez-la ici : ' + finalLink;
-    $('finalWaBtn').href = 'https://wa.me/?text=' + encodeURIComponent(finalText);
-    $('gStatsLink').href = base + '#t=' + gid;
-    $('qrBox').hidden = true;
-    Audio_.stop();
-    $('result').hidden = false;
-    $('result').scrollIntoView({ behavior:'smooth', block:'nearest' });
-    toast('Votre carte à plusieurs est prête ! 🎉');
-  }
-
-  async function generate(){
-    var to = $('to').value.trim();
-    var from = $('from').value.trim();
-    var msg = $('msg').value.trim();
-    if (!msg && !to) {
-      toast('Écrivez au moins votre message ou le prénom ✍️');
-      $('msg').focus();
-      return;
-    }
-    var btn = $('genBtn');
-    var oldLabel = btn.textContent;
-    function busy(txt){ btn.disabled = true; btn.textContent = txt; }
-    function idle(){ btn.disabled = false; btn.textContent = oldLabel; }
-
-    if (state.imgId === 'custom' && !state.photo) { toast('Ajoutez d\'abord votre photo 📷'); $('photoInput').click(); return; }
-
-    var photoId = null, sigId = null, voiceId = null;
-    if (state.imgId === 'custom') {
-      busy('⏳ Envoi de la photo…');
-      try { photoId = await uploadPhoto(state.photo.blob); }
-      catch(e){ idle(); toast('L\'envoi de la photo a échoué. Vérifiez votre connexion et réessayez.'); return; }
-    }
-    if (state.sigData) {
-      busy('⏳ Envoi de la signature…');
-      try { sigId = await uploadPhoto(dataUrlToBlob(state.sigData)); }
-      catch(e){ idle(); toast('L\'envoi de la signature a échoué. Vérifiez votre connexion et réessayez.'); return; }
-    }
-    if (state.voice) {
-      busy('⏳ Envoi du message vocal…');
-      try { voiceId = await uploadVoice(state.voice.blob, state.voice.type); }
-      catch(e){ idle(); toast('L\'envoi du message vocal a échoué. Vérifiez votre connexion et réessayez.'); return; }
-    }
-    idle();
-
-    var data = { v:3, imgId: state.imgId, theme: chosenThemeKey(), to:to, from:from, msg:msg, music:state.music, photo:photoId };
-    if (sigId) data.sig = sigId;
-    if (voiceId) data.voice = voiceId;
-    var base = location.origin + location.pathname;
-
-    // carte à plusieurs : stockée côté serveur pour que chacun ajoute son message
-    if (state.group) {
-      busy('⏳ Création de la carte à plusieurs…');
-      var gid = null;
-      try {
-        var gres = await fetch('api/group', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ op:'create', card:data }) });
-        if (!gres.ok) throw new Error('group ' + gres.status);
-        var gjson = await gres.json();
-        if (!gjson || !/^[a-f0-9]{20}$/.test(gjson.id || '')) throw new Error('group id');
-        gid = gjson.id;
-      } catch(e){ idle(); toast('La création de la carte à plusieurs a échoué. Réessayez.'); return; }
-      idle();
-      showGroupResult(gid, to, from, base);
-      return;
-    }
-
-    var code;
-    try { code = await encodeData(data); }
-    catch(e){ toast('Impossible de créer le lien. Réessayez.'); return; }
-
-    // identifiant de suivi pour compter les ouvertures de la carte
-    var tid = null;
-    try { tid = await trackCreate(); } catch(e){ tid = null; }
-    var link = base + '#c=' + code + (tid ? '&i=' + tid : '');
-    $('resultTitle').textContent = 'Votre lien est prêt !';
-    $('resultIntro').innerHTML = 'Envoyez ce lien à <strong>' + escapeHtml(to || 'votre destinataire') + '</strong>. En l\'ouvrant, il découvrira sa carte surprise.';
-    $('singleBlock').hidden = false;
-    $('groupBlock').hidden = true;
-    $('linkInput').value = link;
-    $('openBtn').href = link;
-    $('statsLink').href = tid ? (base + '#t=' + tid) : '#';
-    $('statsLink').hidden = !tid;
-    $('qrBox').hidden = true;
-    setShare($('waBtn'), $('smsBtn'), $('mailBtn'), (to ? to + ' — ' : '') + 'Une carte de vœux pour vous 🎁',
-      '🎁 ' + (to || 'Vous avez un message surprise') + ' vous a envoyé une carte de vœux !\nOuvrez-la ici : ' + link);
-
-    Audio_.stop();
-    $('result').hidden = false;
-    $('result').scrollIntoView({ behavior:'smooth', block:'nearest' });
-    toast('Votre lien est prêt ! 🎉');
-  }
-
-  function copyLink(){ copyTextFrom($('linkInput'), 'Lien copié ! Collez-le dans WhatsApp, SMS ou e-mail.'); }
+  function copyLink(){ copyTextFrom($('linkInput'), t('tCopyLink')); }
 
   async function copyTextFrom(input, okMsg){
     var text = input.value;
@@ -831,16 +1213,294 @@
       }
       toast(okMsg);
     } catch(e){
-      input.select(); toast('Sélectionnez le lien puis copiez-le.');
+      input.select(); toast(t('tCopySelect'));
     }
   }
 
-  /* ================= vue carte reçue ================= */
-  var currentCard = null;
+  function setShare(wa, sms, subject, text){
+    wa.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+    sms.href = 'sms:?&body=' + encodeURIComponent(text);
+    var mail = document.getElementById(wa.id.replace('WaBtn', 'MailBtn'));
+    if (mail) mail.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+  }
 
+  function showGroupResult(gid, to, from, base){
+    var signLink = base + '#s=' + gid;
+    var finalLink = base + '#g=' + gid;
+    $('resultTitle').textContent = t('resTitleGroup');
+    $('resultIntro').innerHTML = to ? t('resIntroGroupTo', { to: escapeHtml(to) }) : t('resIntroGroup');
+    $('singleBlock').hidden = true;
+    $('groupBlock').hidden = false;
+    $('signLinkInput').value = signLink;
+    $('finalLinkInput').value = finalLink;
+    $('signOpenBtn').href = signLink;
+    $('finalOpenBtn').href = finalLink;
+    var inviter = from || t('someone');
+    var inviteText = to ? t('inviteTextTo', { from: inviter, to: to, link: signLink }) : t('inviteText', { from: inviter, link: signLink });
+    setShare($('signWaBtn'), $('signSmsBtn'), t('inviteSubject'), inviteText);
+    var finalText = to ? t('finalText', { to: to, link: finalLink }) : t('finalTextNoTo', { link: finalLink });
+    $('finalWaBtn').href = 'https://wa.me/?text=' + encodeURIComponent(finalText);
+    $('gStatsLink').href = base + '#t=' + gid;
+    $('qrBox').hidden = true;
+    Audio_.stop();
+    $('result').hidden = false;
+    $('result').scrollIntoView({ behavior:'smooth', block:'nearest' });
+    toast(t('tGroupReady'));
+  }
+
+  async function generate(){
+    var to = $('to').value.trim();
+    var from = $('from').value.trim();
+    var msg = $('msg').value.trim();
+    if (!msg && !to) {
+      toast(t('tNeedInput'));
+      $('msg').focus();
+      return;
+    }
+    var btn = $('genBtn');
+    var oldHTML = btn.innerHTML;
+    function busy(txt){ btn.disabled = true; btn.innerHTML = ic('refresh') + '<span>' + escapeHtml(txt) + '</span>'; }
+    function idle(){ btn.disabled = false; btn.innerHTML = oldHTML; }
+
+    if (state.imgId === 'custom' && !state.photo) { toast(t('tNeedPhoto')); $('photoInput').click(); return; }
+
+    var photoId = null, voiceId = null;
+    if (state.imgId === 'custom') {
+      busy(t('genPhoto'));
+      try { photoId = await uploadPhoto(state.photo.blob); }
+      catch(e){ idle(); toast(t('tPhotoFail')); return; }
+    }
+    if (state.voice) {
+      busy(t('genVoice'));
+      try { voiceId = await uploadVoice(state.voice.blob, state.voice.type); }
+      catch(e){ idle(); toast(t('tVoiceFail')); return; }
+    }
+    idle();
+
+    var data = { v:3, imgId: state.imgId, theme: chosenThemeKey(), to:to, from:from, msg:msg, music:state.music, photo:photoId };
+    if (voiceId) data.voice = voiceId;
+    var base = location.origin + location.pathname;
+
+    if (state.group) {
+      busy(t('genGroup'));
+      var gid = null;
+      try {
+        var gres = await fetch('api/group', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ op:'create', card:data }) });
+        if (!gres.ok) throw new Error('group ' + gres.status);
+        var gjson = await gres.json();
+        if (!gjson || !/^[a-f0-9]{20}$/.test(gjson.id || '')) throw new Error('group id');
+        gid = gjson.id;
+      } catch(e){ idle(); toast(t('tGroupFail')); return; }
+      idle();
+      showGroupResult(gid, to, from, base);
+      return;
+    }
+
+    var code;
+    try { code = await encodeData(data); }
+    catch(e){ toast(t('tLinkFail')); return; }
+
+    var tid = null;
+    try { tid = await trackCreate(); } catch(e){ tid = null; }
+    var link = base + '#c=' + code + (tid ? '&i=' + tid : '');
+    $('resultTitle').textContent = t('resTitleSingle');
+    $('resultIntro').innerHTML = t('resIntroSingle', { to: escapeHtml(to || (LANG === 'en' ? 'your recipient' : 'votre destinataire')) });
+    $('singleBlock').hidden = false;
+    $('groupBlock').hidden = true;
+    $('linkInput').value = link;
+    $('openBtn').href = link;
+    $('statsLink').href = tid ? (base + '#t=' + tid) : '#';
+    $('statsLink').hidden = !tid;
+    $('qrBox').hidden = true;
+    var shareText = to ? t('shareSingle', { to: to, link: link }) : t('shareSingleNoTo', { link: link });
+    var subject = to ? t('shareSubject', { to: to }) : t('shareSubjectNoTo');
+    setShare($('waBtn'), $('smsBtn'), subject, shareText);
+
+    Audio_.stop();
+    $('result').hidden = false;
+    $('result').scrollIntoView({ behavior:'smooth', block:'nearest' });
+    toast(t('tLinkReady'));
+  }
+
+  /* ================= message vocal ================= */
+  function setRecNote(txt){ var el = $('recNote'); if (el) el.textContent = txt; }
+
+  function updateVoiceUI(){
+    var row = $('voiceRow'), prev = $('voicePreview'), au = $('voiceAudio');
+    if (!row || !prev || !au) return;
+    var has = !!state.voice;
+    row.hidden = has;
+    prev.hidden = !has;
+    if (has) {
+      if (au.getAttribute('src') !== state.voice.url) au.src = state.voice.url;
+    } else {
+      try { au.pause(); } catch(e){}
+      au.removeAttribute('src');
+    }
+    updateDrawerSubs();
+  }
+
+  function initRecorder(){
+    var btn = $('recBtn');
+    if (!btn) return;
+    $('recBtnTxt').textContent = t('recIdle');
+    btn.addEventListener('click', function(){
+      if (Rec.mr) stopRecording();
+      else startRecording();
+    });
+    $('voiceDel').addEventListener('click', function(){
+      stopRecording();
+      if (state.voice && state.voice.url) URL.revokeObjectURL(state.voice.url);
+      state.voice = null;
+      setRecNote(t('voiceNote'));
+      updateVoiceUI();
+      renderPreview();
+    });
+  }
+
+  async function startRecording(){
+    var btn = $('recBtn'), txt = $('recBtnTxt');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      toast(t('recUnsupported'));
+      return;
+    }
+    var stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }
+    catch(e){ toast(t('recDenied')); return; }
+    var mime = '';
+    var choices = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for (var i = 0; i < choices.length; i++) {
+      try { if (!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(choices[i])) { mime = choices[i]; break; } } catch(e){}
+    }
+    var mr = null;
+    try { mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream); }
+    catch(e){
+      try { mr = new MediaRecorder(stream); } catch(e2){
+        stream.getTracks().forEach(function(tr){ tr.stop(); });
+        toast(t('recImpossible'));
+        return;
+      }
+    }
+    Rec.stream = stream; Rec.mr = mr; Rec.chunks = []; Rec.startedAt = Date.now(); Rec.mime = mime;
+    Audio_.stop();
+    mr.ondataavailable = function(ev){ if (ev.data && ev.data.size) Rec.chunks.push(ev.data); };
+    mr.onstop = function(){
+      var type = ((mr.mimeType || mime || 'audio/webm').split(';')[0] || 'audio/webm').trim();
+      var blob = new Blob(Rec.chunks, { type: type });
+      Rec.chunks = [];
+      if (Rec.stream) { Rec.stream.getTracks().forEach(function(tr){ tr.stop(); }); }
+      Rec.stream = null; Rec.mr = null;
+      clearInterval(Rec.timer); Rec.timer = null;
+      txt.textContent = t('recIdle'); btn.classList.remove('rec');
+      if (blob.size > 0 && blob.size <= 2 * 1024 * 1024) {
+        if (state.voice && state.voice.url) URL.revokeObjectURL(state.voice.url);
+        state.voice = { blob: blob, url: URL.createObjectURL(blob), type: type };
+        setRecNote('');
+        updateVoiceUI();
+        renderPreview();
+        toast(t('recSaved'));
+      } else {
+        setRecNote(t('recTooShort'));
+      }
+    };
+    try { mr.start(); } catch(e){
+      Rec.mr = null; Rec.stream = null;
+      stream.getTracks().forEach(function(tr){ tr.stop(); });
+      toast(t('recImpossible'));
+      return;
+    }
+    txt.textContent = t('recStop'); btn.classList.add('rec');
+    setRecNote(t('recWorking', { s: 0 }));
+    Rec.timer = setInterval(function(){
+      var s = Math.floor((Date.now() - Rec.startedAt) / 1000);
+      if (s >= 15) { stopRecording(); return; }
+      setRecNote(t('recWorking', { s: s }));
+    }, 200);
+  }
+
+  function stopRecording(){
+    if (Rec.mr) { try { if (Rec.mr.state !== 'inactive') Rec.mr.stop(); } catch(e){} }
+    if (Rec.timer) { clearInterval(Rec.timer); Rec.timer = null; }
+    if (!Rec.mr && Rec.stream) { Rec.stream.getTracks().forEach(function(tr){ tr.stop(); }); Rec.stream = null; }
+  }
+
+  async function uploadVoice(blob, type){
+    var res = await fetch('api/voice', { method:'POST', headers:{ 'Content-Type': type || blob.type || 'audio/webm' }, body: blob });
+    if (!res.ok) throw new Error('upload ' + res.status);
+    var data = await res.json();
+    if (!data || !data.id) throw new Error('no id');
+    return data.id;
+  }
+
+  /* ================= menu latéral mobile ================= */
+  function initDrawer(){
+    var drawer = $('drawer'), back = $('drawerBackdrop'), btn = $('menuBtn'), close = $('drawerClose');
+    if (!drawer || !btn) return;
+    drawer.setAttribute('aria-hidden', 'true');
+    if ('inert' in drawer) drawer.inert = true;
+    function open(){
+      drawer.classList.add('open'); back.classList.add('open');
+      document.body.classList.add('drawer-open');
+      btn.setAttribute('aria-expanded', 'true');
+      drawer.setAttribute('aria-hidden', 'false');
+      if ('inert' in drawer) drawer.inert = false;
+      $('drawerClose').focus();
+    }
+    function shut(){
+      drawer.classList.remove('open'); back.classList.remove('open');
+      document.body.classList.remove('drawer-open');
+      btn.setAttribute('aria-expanded', 'false');
+      drawer.setAttribute('aria-hidden', 'true');
+      if ('inert' in drawer) drawer.inert = true;
+    }
+    btn.addEventListener('click', open);
+    close.addEventListener('click', shut);
+    back.addEventListener('click', shut);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && drawer.classList.contains('open')) shut(); });
+    Array.prototype.forEach.call(document.querySelectorAll('#drawerList button[data-goto]'), function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-goto');
+        shut();
+        var el = $(id);
+        if (!el) return;
+        var top = el.getBoundingClientRect().top + window.pageYOffset - 14;
+        try { window.scrollTo({ top: top, behavior:'smooth' }); } catch(e){ window.scrollTo(0, top); }
+        if (el.classList.contains('step')) {
+          el.classList.add('flash');
+          setTimeout(function(){ el.classList.remove('flash'); }, 1500);
+        }
+        if (id === 'secMsg') setTimeout(function(){ try { $('msg').focus({ preventScroll:true }); } catch(e){} }, 450);
+      });
+    });
+  }
+
+  function updateDrawerSubs(){
+    var img = chosenImage();
+    var drImage = $('drImage');
+    if (drImage) drImage.textContent = state.imgId === 'custom' ? t('myPhoto') : (img ? imgName(img) : '');
+    var drMsg = $('drMsg');
+    if (drMsg) {
+      var m = (state.msg || '').replace(/\s+/g, ' ').trim();
+      drMsg.textContent = m ? (m.length > 38 ? m.slice(0, 38) + '…' : m) : t('drEmpty');
+    }
+    var drOpts = $('drOpts');
+    if (drOpts) {
+      var parts = [];
+      if (state.voice) parts.push(t('voiceTitle'));
+      if (state.group) parts.push(t('groupTitle'));
+      drOpts.textContent = parts.length ? parts.join(' · ') : t('drNone');
+    }
+    var drMusic = $('drMusic');
+    if (drMusic) drMusic.textContent = musicLabel(state.music);
+  }
+
+  /* ================= carte à plusieurs : vues ================= */
   function bindCardActions(musicId, trackId){
     var va = $('cvVoiceAudio');
-    if (va) va.addEventListener('play', function(){ Audio_.stop(); });
+    if (va) {
+      va.setAttribute('aria-label', t('voiceAria'));
+      va.addEventListener('play', function(){ Audio_.stop(); });
+    }
     var fab = $('musicFab');
     if (musicId && fab) {
       fab.hidden = false;
@@ -879,24 +1539,24 @@
       $('errorBox').hidden = false;
       return;
     }
-    if (!data.msg) data.msg = data.to ? '' : '';
     var r = resolveCard(data, null);
     var to = (data.to || '').trim();
     var from = (data.from || '').trim();
 
-    $('sceneTo').textContent = to || 'vous';
-    $('sceneSub').innerHTML = (from ? '<strong style="color:#fff">' + escapeHtml(from) + '</strong> vous a envoyé' : 'Vous avez reçu') +
-      ' une carte de vœux ' + r.theme.emoji + '.<br>Elle n\'attend plus que vous !';
+    $('sceneTo').textContent = to || t('you');
+    $('sceneSub').innerHTML = (from ? t('sceneFrom', { who: escapeHtml(from) }) : t('sceneYouGot')) +
+      escapeHtml(t('sceneCardTail')) + ' ' + ic(r.theme.icon) + '.' + t('sceneWait');
 
     fillCard('cv', data, null);
     currentCard = { data: data, entries: [] };
 
     var musicId = (data.music && MUSIC[data.music] && MUSIC[data.music].notes) ? data.music : null;
     bindCardActions(musicId, trackId || data.i || null);
-    document.title = (to ? to + ', ' : '') + 'vous avez reçu une carte de vœux 🎁';
+    document.title = to
+      ? (to + ', ' + (LANG === 'en' ? 'you received a greeting card' : 'vous avez reçu une carte de vœux'))
+      : (LANG === 'en' ? 'You received a greeting card' : 'Vous avez reçu une carte de vœux');
   }
 
-  /* ================= carte à plusieurs : vue destinataire ================= */
   function renderGroupEntries(entries){
     var box = $('cvGroup');
     if (!box) return;
@@ -904,14 +1564,14 @@
     if (!entries || !entries.length) { box.hidden = true; return; }
     box.hidden = false;
     var h = document.createElement('h4');
-    h.textContent = '✍️ Les messages de vos proches';
+    h.innerHTML = ic('pencil') + '<span>' + escapeHtml(t('groupHead')) + '</span>';
     box.appendChild(h);
     entries.forEach(function(en){
       var it = document.createElement('div');
       it.className = 'g-item';
       var nm = document.createElement('p');
       nm.className = 'g-name';
-      nm.textContent = '✍️ ' + (en.name || '');
+      nm.innerHTML = ic('pencil') + '<span>' + escapeHtml(en.name || '') + '</span>';
       var ms = document.createElement('p');
       ms.className = 'g-msg';
       ms.textContent = en.msg || '';
@@ -942,13 +1602,19 @@
     var to = (data.to || '').trim();
     var from = (data.from || '').trim();
 
-    $('sceneTo').textContent = to || 'vous';
-    var who = from ? '<strong style="color:#fff">' + escapeHtml(from) + '</strong>' : '';
-    if (from && entries.length) who += ' et ' + (entries.length === 1 ? 'un proche' : entries.length + ' proches');
-    else if (!from && entries.length) who = entries.length === 1 ? 'Un proche' : entries.length + ' proches';
-    var verb = (from && !entries.length) || (!from && entries.length === 1) ? ' vous a envoyé' : ' vous ont envoyé';
-    $('sceneSub').innerHTML = (who ? who + verb : 'Vous avez reçu') +
-      ' une carte de vœux ' + r.theme.emoji + '.<br>Elle n\'attend plus que vous !';
+    $('sceneTo').textContent = to || t('you');
+    var tail = escapeHtml(t('sceneCardTail')) + ' ' + ic(r.theme.icon) + '.' + t('sceneWait');
+    if (from && entries.length) {
+      var loved = entries.length === 1 ? t('sceneOneLoved') : t('sceneNLoved', { n: entries.length });
+      $('sceneSub').innerHTML = '<strong style="color:#fff">' + escapeHtml(from) + '</strong>' + escapeHtml(t('sceneAnd')) + loved +
+        escapeHtml(LANG === 'en' ? ' sent you' : ' vous ont envoyé') + tail;
+    } else if (!from && entries.length) {
+      var anon = entries.length === 1 ? t('sceneAnonOne') : t('sceneAnonMany', { n: entries.length });
+      $('sceneSub').innerHTML = anon +
+        escapeHtml(LANG === 'en' ? ' sent you' : (entries.length === 1 ? ' vous a envoyé' : ' vous ont envoyé')) + tail;
+    } else {
+      $('sceneSub').innerHTML = (from ? t('sceneFrom', { who: escapeHtml(from) }) : t('sceneYouGot')) + tail;
+    }
 
     fillCard('cv', data, null);
     renderGroupEntries(entries);
@@ -956,10 +1622,9 @@
 
     var musicId = (data.music && MUSIC[data.music] && MUSIC[data.music].notes) ? data.music : null;
     bindCardActions(musicId, id);
-    document.title = (to ? to + ', ' : '') + 'vous avez reçu une carte de vœux 🎁';
+    document.title = to ? (to + ', ' + (LANG === 'en' ? 'you received a greeting card' : 'vous avez reçu une carte de vœux')) : (LANG === 'en' ? 'You received a greeting card' : 'Vous avez reçu une carte de vœux');
   }
 
-  /* ================= carte à plusieurs : vue signature ================= */
   async function initSign(id){
     $('signView').hidden = false;
     $('siteFooter').hidden = false;
@@ -969,10 +1634,10 @@
     var card = g.card;
     var to = (card.to || '').trim(), from = (card.from || '').trim();
     fillCard('sg', card, null);
-    $('signSub').innerHTML = (from ? '<strong style="color:#fff">' + escapeHtml(from) + '</strong> vous invite' : 'Vous êtes invité') +
-      ' à ajouter votre message à cette carte' + (to ? ' pour <strong style="color:#fff">' + escapeHtml(to) + '</strong>' : '') + ' 🎄';
+    var subKey = from && to ? 'signSubFromTo' : (from ? 'signSubFrom' : (to ? 'signSubTo' : 'signSubPlain'));
+    $('signSub').innerHTML = t(subKey, { from: escapeHtml(from), to: escapeHtml(to) });
     $('signContent').hidden = false;
-    document.title = 'Signez la carte' + (to ? ' pour ' + to : '') + ' 🎁';
+    document.title = t('docSign') + (to ? (LANG === 'en' ? ' for ' : ' pour ') + to : '');
 
     var finalLink = location.origin + location.pathname + '#g=' + id;
     $('signAddBtn').addEventListener('click', function(){
@@ -984,10 +1649,10 @@
       var b = $('signBtn');
       var name = $('signName').value.trim();
       var msg = $('signMsg').value.trim();
-      if (!name) { toast('Écrivez votre prénom ✍️'); $('signName').focus(); return; }
-      if (!msg) { toast('Écrivez votre message ✍️'); $('signMsg').focus(); return; }
-      var old = b.textContent;
-      b.disabled = true; b.textContent = '⏳ Envoi…';
+      if (!name) { toast(t('signNeedName')); $('signName').focus(); return; }
+      if (!msg) { toast(t('signNeedMsg')); $('signMsg').focus(); return; }
+      var oldHTML = b.innerHTML;
+      b.disabled = true; b.innerHTML = ic('refresh') + '<span>' + escapeHtml(t('signBusy')) + '</span>';
       try {
         var res = await fetch('api/group', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ op:'sign', id:id, name:name, msg:msg }) });
         if (!res.ok) throw new Error('sign ' + res.status);
@@ -996,178 +1661,29 @@
         $('signForm').hidden = true;
         $('signOk').hidden = false;
         if ($('signOk').scrollIntoView) $('signOk').scrollIntoView({ behavior:'smooth', block:'nearest' });
-        toast('Merci ' + name + ' ! Votre message est ajouté 🎉');
+        toast(t('signThanks', { name: name }));
       } catch(e){
-        toast('L\'envoi a échoué. Vérifiez votre connexion et réessayez.');
+        toast(t('signFail'));
       }
-      b.disabled = false; b.textContent = old;
+      b.disabled = false; b.innerHTML = oldHTML;
     });
   }
 
-  /* ================= signature au doigt ================= */
-  function initSignaturePad(){
-    var canvas = $('sigPad'), wrap = $('sigWrap'), clearBtn = $('sigClear'), note = $('sigNote');
-    if (!canvas || !canvas.getContext) return;
-    var g = canvas.getContext('2d');
-    var drawing = false, last = null, dirty = false;
-    function pos(e){
-      var r = canvas.getBoundingClientRect();
-      return { x:(e.clientX - r.left) * (canvas.width / r.width), y:(e.clientY - r.top) * (canvas.height / r.height) };
+  async function initStats(id){
+    $('statsView').hidden = false;
+    $('siteFooter').hidden = false;
+    try {
+      var res = await fetch('api/track?id=' + encodeURIComponent(id), { cache:'no-store' });
+      if (!res.ok) throw new Error('stats ' + res.status);
+      var d = await res.json();
+      var n = d.n || 0;
+      $('statsCount').textContent = String(n);
+      $('statsWord').textContent = n === 1 ? t('statsTimeOne') : t('statsTimes');
+      $('statsContent').hidden = false;
+      document.title = t('docStats');
+    } catch(e){
+      $('statsError').hidden = false;
     }
-    function start(e){
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      e.preventDefault();
-      drawing = true; last = pos(e);
-      try { canvas.setPointerCapture(e.pointerId); } catch(err){}
-    }
-    function move(e){
-      if (!drawing) return;
-      e.preventDefault();
-      var p = pos(e);
-      g.strokeStyle = '#1b1b3a'; g.lineWidth = 4.2; g.lineCap = 'round'; g.lineJoin = 'round';
-      g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(p.x, p.y); g.stroke();
-      last = p; dirty = true;
-      wrap.classList.add('has-ink');
-    }
-    function end(){
-      if (!drawing) return;
-      drawing = false;
-      if (dirty) {
-        state.sigData = canvas.toDataURL('image/png');
-        clearBtn.hidden = false;
-        note.textContent = 'Signature ajoutée à votre carte.';
-        renderPreview();
-      }
-    }
-    canvas.addEventListener('pointerdown', start);
-    canvas.addEventListener('pointermove', move);
-    canvas.addEventListener('pointerup', end);
-    canvas.addEventListener('pointercancel', end);
-    canvas.addEventListener('pointerleave', function(){ if (drawing) end(); });
-    clearBtn.addEventListener('click', function(){
-      g.clearRect(0, 0, canvas.width, canvas.height);
-      dirty = false; state.sigData = null;
-      wrap.classList.remove('has-ink');
-      clearBtn.hidden = true; note.textContent = '';
-      renderPreview();
-    });
-  }
-
-  function dataUrlToBlob(dataUrl){
-    var parts = dataUrl.split(',');
-    var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
-    var bin = atob(parts[1]);
-    var arr = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    return new Blob([arr], { type: mime });
-  }
-
-  /* ================= message vocal ================= */
-  function setRecNote(txt){ var el = $('recNote'); if (el) el.textContent = txt; }
-
-  function updateVoiceUI(){
-    var row = $('voiceRow'), prev = $('voicePreview'), au = $('voiceAudio');
-    if (!row || !prev || !au) return;
-    var has = !!state.voice;
-    row.hidden = has;
-    prev.hidden = !has;
-    if (has) {
-      if (au.getAttribute('src') !== state.voice.url) au.src = state.voice.url;
-    } else {
-      try { au.pause(); } catch(e){}
-      au.removeAttribute('src');
-    }
-  }
-
-  function initRecorder(){
-    var btn = $('recBtn');
-    if (!btn) return;
-    btn.addEventListener('click', function(){
-      if (Rec.mr) stopRecording();
-      else startRecording();
-    });
-    $('voiceDel').addEventListener('click', function(){
-      stopRecording();
-      if (state.voice && state.voice.url) URL.revokeObjectURL(state.voice.url);
-      state.voice = null;
-      setRecNote('Dites quelques mots de votre voix.');
-      updateVoiceUI();
-      renderPreview();
-    });
-  }
-
-  async function startRecording(){
-    var btn = $('recBtn');
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-      toast('Votre navigateur ne permet pas l\'enregistrement vocal. Vous pouvez continuer sans.');
-      return;
-    }
-    var stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }
-    catch(e){ toast('Micro non autorisé. Autorisez le micro ou continuez sans message vocal.'); return; }
-    var mime = '';
-    var choices = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
-    for (var i = 0; i < choices.length; i++) {
-      try { if (!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(choices[i])) { mime = choices[i]; break; } } catch(e){}
-    }
-    var mr = null;
-    try { mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream); }
-    catch(e){
-      try { mr = new MediaRecorder(stream); } catch(e2){
-        stream.getTracks().forEach(function(t){ t.stop(); });
-        toast('Enregistrement impossible sur ce navigateur.');
-        return;
-      }
-    }
-    Rec.stream = stream; Rec.mr = mr; Rec.chunks = []; Rec.startedAt = Date.now(); Rec.mime = mime;
-    Audio_.stop();
-    mr.ondataavailable = function(ev){ if (ev.data && ev.data.size) Rec.chunks.push(ev.data); };
-    mr.onstop = function(){
-      var type = ((mr.mimeType || mime || 'audio/webm').split(';')[0] || 'audio/webm').trim();
-      var blob = new Blob(Rec.chunks, { type: type });
-      Rec.chunks = [];
-      if (Rec.stream) { Rec.stream.getTracks().forEach(function(t){ t.stop(); }); }
-      Rec.stream = null; Rec.mr = null;
-      clearInterval(Rec.timer); Rec.timer = null;
-      btn.textContent = '🎙 Enregistrer'; btn.classList.remove('rec');
-      if (blob.size > 0 && blob.size <= 2 * 1024 * 1024) {
-        if (state.voice && state.voice.url) URL.revokeObjectURL(state.voice.url);
-        state.voice = { blob: blob, url: URL.createObjectURL(blob), type: type };
-        setRecNote('');
-        updateVoiceUI();
-        renderPreview();
-        toast('Message vocal enregistré ! 🎤');
-      } else {
-        setRecNote('Enregistrement trop court ou trop long. Réessayez.');
-      }
-    };
-    try { mr.start(); } catch(e){
-      Rec.mr = null; Rec.stream = null;
-      stream.getTracks().forEach(function(t){ t.stop(); });
-      toast('Enregistrement impossible sur ce navigateur.');
-      return;
-    }
-    btn.textContent = '⏹ Arrêter'; btn.classList.add('rec');
-    setRecNote('● Enregistrement… 0 s / 15 s');
-    Rec.timer = setInterval(function(){
-      var s = Math.floor((Date.now() - Rec.startedAt) / 1000);
-      if (s >= 15) { stopRecording(); return; }
-      setRecNote('● Enregistrement… ' + s + ' s / 15 s');
-    }, 200);
-  }
-
-  function stopRecording(){
-    if (Rec.mr) { try { if (Rec.mr.state !== 'inactive') Rec.mr.stop(); } catch(e){} }
-    if (Rec.timer) { clearInterval(Rec.timer); Rec.timer = null; }
-    if (!Rec.mr && Rec.stream) { Rec.stream.getTracks().forEach(function(t){ t.stop(); }); Rec.stream = null; }
-  }
-
-  async function uploadVoice(blob, type){
-    var res = await fetch('api/voice', { method:'POST', headers:{ 'Content-Type': type || blob.type || 'audio/webm' }, body: blob });
-    if (!res.ok) throw new Error('upload ' + res.status);
-    var data = await res.json();
-    if (!data || !data.id) throw new Error('no id');
-    return data.id;
   }
 
   /* ================= suivi, QR code, image souvenir ================= */
@@ -1188,8 +1704,8 @@
   function showQr(text, box){
     if (!box || !text) return;
     if (!box.hidden && box.getAttribute('data-for') === text) { box.hidden = true; return; }
-    if (typeof qrcode !== 'function') { toast('QR code indisponible sur ce navigateur.'); return; }
-    if (text.length > 1500) { toast('Lien trop long pour un QR code.'); return; }
+    if (typeof qrcode !== 'function') { toast(t('qrUnavailable')); return; }
+    if (text.length > 1500) { toast(t('qrTooLong')); return; }
     try {
       var q = qrcode(0, 'L');
       q.addData(text, 'Byte');
@@ -1208,22 +1724,7 @@
       if (img) img.src = c.toDataURL('image/png');
       box.setAttribute('data-for', text);
       box.hidden = false;
-    } catch(e){ toast('Impossible de créer le QR code.'); }
-  }
-
-  async function initStats(id){
-    $('statsView').hidden = false;
-    $('siteFooter').hidden = false;
-    try {
-      var res = await fetch('api/track?id=' + encodeURIComponent(id), { cache:'no-store' });
-      if (!res.ok) throw new Error('stats ' + res.status);
-      var d = await res.json();
-      $('statsCount').textContent = String(d.n || 0);
-      $('statsContent').hidden = false;
-      document.title = 'Suivi de ma carte 📊';
-    } catch(e){
-      $('statsError').hidden = false;
-    }
+    } catch(e){ toast(t('qrFail')); }
   }
 
   function roundRect(g, x, y, w, h, r){
@@ -1260,10 +1761,9 @@
     return out;
   }
 
-  // Fabrique une image PNG de la carte (image, message, signature, messages des proches) et la télécharge.
-  async function downloadCard(data, entries, localPhotoUrl, localSig, localVoice){
-    if (!data) { toast('Aucune carte à télécharger.'); return; }
-    toast('Préparation de l\'image…');
+  async function downloadCard(data, entries, localPhotoUrl, localVoice){
+    if (!data) { toast(t('dlNone')); return; }
+    toast(t('dlPrep'));
     try {
       var r = resolveCard(data, localPhotoUrl);
       var W = 1080, pad = 70, bodyW = W - pad * 2;
@@ -1271,16 +1771,14 @@
       var SERIF = '"Playfair Display", Georgia, "Times New Roman", serif';
       var measure = document.createElement('canvas').getContext('2d');
       var to = (data.to || '').trim(), from = (data.from || '').trim(), msg = (data.msg || '').trim();
-      var sigRef = localSig || assetSrc(data.sig, 'photo');
       var voiceOn = !!(data.voice || localVoice);
       var track = (data.music && MUSIC[data.music] && MUSIC[data.music].notes) ? MUSIC[data.music] : null;
 
-      var photoImg = null, sigImg = null;
+      var photoImg = null;
       try { photoImg = await loadImage(r.src); } catch(e){ photoImg = null; }
-      if (sigRef) { try { sigImg = await loadImage(sigRef); } catch(e){ sigImg = null; } }
 
       measure.font = '400 34px ' + FONT;
-      var lines = wrapLines(measure, msg || r.theme.title, bodyW);
+      var lines = wrapLines(measure, msg || r.title, bodyW);
       if (lines.length > 36) { lines = lines.slice(0, 36); lines.push('…'); }
       var entryBlocks = (entries || []).slice(0, 40).map(function(en){
         measure.font = '400 30px ' + FONT;
@@ -1291,19 +1789,12 @@
 
       var imgH = Math.round(W * 3 / 4);
       var lineH = 52;
-      var sigW = 0, sigH = 0;
-      if (sigImg && sigImg.naturalWidth) {
-        sigW = 320; sigH = sigW * sigImg.naturalHeight / sigImg.naturalWidth;
-        if (sigH > 150) { sigH = 150; sigW = sigH * sigImg.naturalWidth / sigImg.naturalHeight; }
-      }
       var chips = [];
-      if (voiceOn) chips.push('🎤 Message vocal inclus');
-      if (track) chips.push(track.emoji + ' ' + track.label);
+      if (voiceOn) chips.push(t('dlVoice'));
+      if (track) chips.push(musicLabel(data.music));
 
-      // hauteur totale calculée à partir du contenu
       var yEnd = imgH + 84 + 84 + 62 + lines.length * lineH + 14;
       if (from) yEnd += 82;
-      if (sigImg) yEnd += sigH + 26;
       if (chips.length) yEnd += 80;
       if (entryBlocks.length) {
         yEnd += 70;
@@ -1314,7 +1805,6 @@
       var g = c.getContext('2d');
       g.fillStyle = '#fffdf8'; g.fillRect(0, 0, W, H);
 
-      // image du haut, recadrée en 4:3
       if (photoImg) {
         var iw = photoImg.naturalWidth || photoImg.width, ih = photoImg.naturalHeight || photoImg.height;
         var sc = Math.max(W / iw, imgH / ih), sw = W / sc, sh = imgH / sc;
@@ -1328,43 +1818,38 @@
       shade.addColorStop(0, 'rgba(10,18,56,0)'); shade.addColorStop(1, 'rgba(10,18,56,.45)');
       g.fillStyle = shade; g.fillRect(0, imgH - 140, W, 140);
 
-      // étiquette du thème
       g.fillStyle = 'rgba(7,13,44,.78)';
       roundRect(g, pad, 48, 270, 58, 29); g.fill();
       g.fillStyle = '#ffd45e'; g.font = '600 26px ' + FONT; g.textBaseline = 'middle';
-      g.fillText(r.theme.label.toUpperCase(), pad + 28, 78);
+      g.fillText(r.label.toUpperCase(), pad + 28, 78);
 
       var y = imgH + 84;
       g.textBaseline = 'alphabetic';
       g.fillStyle = '#b8860b'; g.font = '600 26px ' + FONT;
-      g.fillText(('À ' + (to || '…')).toUpperCase(), pad, y); y += 84;
+      g.fillText((to ? t('cardTo', { to: to }) : t('pvTo')).toUpperCase(), pad, y); y += 84;
       g.fillStyle = '#1b1b3a'; g.font = '700 66px ' + SERIF;
-      g.fillText(r.theme.title, pad, y); y += 62;
+      g.fillText(r.title, pad, y); y += 62;
       g.fillStyle = '#2c2c48'; g.font = '400 34px ' + FONT;
       lines.forEach(function(ln){ g.fillText(ln, pad, y); y += lineH; });
       y += 14;
       if (from) {
         g.textAlign = 'right';
         g.fillStyle = '#1b1b3a'; g.font = 'italic 600 38px ' + SERIF;
-        g.fillText('Avec affection,', W - pad, y); y += 48;
+        g.fillText(t('cardFrom'), W - pad, y); y += 48;
         g.fillStyle = '#d92b2b'; g.font = 'italic 700 42px ' + SERIF;
         g.fillText(from, W - pad, y);
         g.textAlign = 'left';
         y += 34;
       }
-      if (sigImg) {
-        g.drawImage(sigImg, W - pad - sigW, y - 20, sigW, sigH);
-        y += sigH + 6;
-      }
       if (chips.length) {
         g.font = '500 28px ' + FONT;
         var cx = pad;
-        chips.forEach(function(t){
-          var tw = g.measureText(t).width + 48;
+        chips.forEach(function(txt){
+          var tw = g.measureText(txt).width + 48;
           g.fillStyle = '#fff6da'; g.strokeStyle = '#f1dc9a'; g.lineWidth = 2;
           roundRect(g, cx, y - 6, tw, 54, 27); g.fill(); g.stroke();
           g.fillStyle = '#8a6d1a'; g.textBaseline = 'middle';
-          g.fillText(t, cx + 24, y + 22);
+          g.fillText(txt, cx + 24, y + 22);
           g.textBaseline = 'alphabetic';
           cx += tw + 16;
         });
@@ -1376,7 +1861,7 @@
         g.beginPath(); g.moveTo(pad, y - 40); g.lineTo(W - pad, y - 40); g.stroke();
         g.setLineDash([]);
         g.fillStyle = '#1b1b3a'; g.font = '700 38px ' + SERIF;
-        g.fillText('Les messages de vos proches', pad, y); y += 60;
+        g.fillText(t('dlGroupHead'), pad, y); y += 60;
         entryBlocks.forEach(function(b){
           g.fillStyle = '#b8860b'; g.font = '600 24px ' + FONT;
           g.fillText(b.name.toUpperCase(), pad + 22, y); y += 40;
@@ -1385,9 +1870,8 @@
           y += 22;
         });
       }
-      // pied de page
       g.fillStyle = '#9a9bb5'; g.font = '500 26px ' + FONT; g.textAlign = 'center';
-      g.fillText('Ma Carte de Vœux', W / 2, H - 52);
+      g.fillText(t('dlFooter'), W / 2, H - 52);
       g.textAlign = 'left';
 
       var blob = await new Promise(function(res){ c.toBlob(res, 'image/png'); });
@@ -1397,20 +1881,20 @@
       a.href = url; a.download = 'ma-carte-de-voeux.png';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
-      toast('Image de votre carte téléchargée ! 📥');
+      toast(t('dlDone'));
     } catch(e){
       try { console.warn('DLFAIL', (e && (e.stack || e.message)) || e); } catch(_e){}
-      toast('Le téléchargement a échoué. Réessayez.');
+      toast(t('dlFail'));
     }
   }
 
   function previewDownload(){
     var data = { imgId: state.imgId, theme: state.customTheme, to: state.to, from: state.from, msg: state.msg, music: state.music, photo: state.photo ? 'local' : null };
-    downloadCard(data, [], state.photo ? state.photo.dataUrl : null, state.sigData, state.voice ? state.voice.url : null);
+    downloadCard(data, [], state.photo ? state.photo.dataUrl : null, state.voice ? state.voice.url : null);
   }
   function cardDownload(){
-    if (!currentCard) { toast('Aucune carte à télécharger.'); return; }
-    downloadCard(currentCard.data, currentCard.entries, null, null, null);
+    if (!currentCard) { toast(t('dlNone')); return; }
+    downloadCard(currentCard.data, currentCard.entries, null, null);
   }
 
   /* ================= flocons ================= */
@@ -1452,21 +1936,30 @@
   /* ================= démarrage ================= */
   function boot(){
     snow();
-    $('musicFab').addEventListener('click', toggleMusic);
-    $('dlCardBtn').addEventListener('click', cardDownload);
-    // pas de musique en arrière-plan : on coupe dès que l'onglet passe en veille
-    document.addEventListener('visibilitychange', function(){ if (document.hidden) Audio_.stop(); });
-    window.addEventListener('pagehide', function(){ Audio_.stop(); });
+    applyLang();
     var hash = location.hash || '';
     var mc = hash.match(/^#c=([^&]+)(?:&i=([a-f0-9]{20}))?$/);
     var mg = hash.match(/^#g=([a-f0-9]{20})$/);
     var ms = hash.match(/^#s=([a-f0-9]{20})$/);
     var mt = hash.match(/^#t=([a-f0-9]{20})$/);
+
+    if (mc || mg || ms || mt) {
+      document.body.classList.add('with-lang');
+      floatingLangSwitch();
+      $('dlCardBtn').addEventListener('click', cardDownload);
+    }
     if (mc) initCard(decodeURIComponent(mc[1]), mc[2] || null);
     else if (mg) initGroupCard(mg[1]);
     else if (ms) initSign(ms[1]);
     else if (mt) initStats(mt[1]);
-    else initCreator();
+    else {
+      mountLangSwitch();
+      $('musicFab').addEventListener('click', toggleMusic);
+      initCreator();
+    }
+    // pas de musique en arrière-plan : on coupe dès que l'onglet passe en veille
+    document.addEventListener('visibilitychange', function(){ if (document.hidden) Audio_.stop(); });
+    window.addEventListener('pagehide', function(){ Audio_.stop(); });
   }
   window.addEventListener('hashchange', function(){ location.reload(); });
   boot();
