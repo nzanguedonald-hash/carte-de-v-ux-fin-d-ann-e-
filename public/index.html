@@ -281,6 +281,21 @@
     .stage{padding:18px 12px 46px}
   }
 
+  /* --- animations sur les images de carte --- */
+  .imgwrap .fx{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:2}
+  .imgwrap .fx i{position:absolute; top:-12%; border-radius:50%; background:#fff; opacity:.85; animation:cardsnow linear infinite}
+  @keyframes cardsnow{0%{transform:translate3d(0,-10%,0)}100%{transform:translate3d(var(--d,10px),125%,0)}}
+  .imgwrap .fx.spark i{top:auto; background:#ffe9a8; box-shadow:0 0 8px 2px rgba(255,212,94,.85); animation:twinkle 2.4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.15; transform:scale(.7)}50%{opacity:1; transform:scale(1.25)}}
+
+  /* --- QR code, suivi, téléchargement --- */
+  .qr-box{margin-top:12px; text-align:center; background:#fff; border-radius:16px; padding:14px}
+  .qr-box img{width:190px; height:190px; image-rendering:pixelated; display:block; margin:0 auto 6px}
+  .qr-box p{font-size:.78rem; color:#5b6080; margin:0; line-height:1.4}
+  .stats-num{font-family:var(--serif); font-size:clamp(3rem,16vw,5rem); color:var(--gold); margin:10px 0 6px; line-height:1; text-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .stats-note{color:#c9cff1; font-size:.9rem; line-height:1.6; max-width:420px; margin:0 auto}
+  .dl-preview{margin-top:12px; width:100%}
+
   [hidden]{display:none !important}
   footer.site{position:relative; z-index:1; text-align:center; color:#8d96c6; font-size:.78rem; padding:0 16px 34px}
 </style>
@@ -307,7 +322,7 @@
     <!-- colonne formulaire -->
     <section class="panel" aria-label="Créer la carte">
       <div class="step"><span class="num">1</span><h2>Choisissez une image</h2></div>
-      <p class="hint">Six ambiances prédéfinies : quatre pour Noël, deux pour le Nouvel An. Ou choisissez « Ma photo » pour utiliser une image de votre téléphone.</p>
+      <p class="hint">Huit ambiances prédéfinies : cinq pour Noël, trois pour le Nouvel An. Ou choisissez « Ma photo » pour utiliser une image de votre téléphone.</p>
       <div class="gallery" id="gallery" role="radiogroup" aria-label="Images de la carte"></div>
       <div class="theme-toggle" id="themeToggle" hidden>
         <button type="button" data-theme="noel">🎄 Ambiance Noël</button>
@@ -385,6 +400,8 @@
             <a id="waBtn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
             <a id="smsBtn" href="#">📱 SMS</a>
             <a id="mailBtn" href="#">✉️ E-mail</a>
+            <a id="qrBtn" href="#">📱 QR code</a>
+            <a id="statsLink" href="#" target="_blank" rel="noopener">📊 Ouvertures</a>
           </div>
         </div>
         <div id="groupBlock" hidden>
@@ -407,8 +424,14 @@
           <div class="share-row">
             <a id="finalWaBtn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
             <a id="finalOpenBtn" href="#" target="_blank" rel="noopener">👁 Voir la carte</a>
+            <a id="finalQrBtn" href="#">📱 QR code</a>
+            <a id="gStatsLink" href="#" target="_blank" rel="noopener">📊 Ouvertures</a>
           </div>
           <p style="font-size:.78rem;color:#aab2dd;margin:12px 0 0">La carte finale contient votre message et ceux de tous vos proches.</p>
+        </div>
+        <div class="qr-box" id="qrBox" hidden>
+          <img id="qrImg" alt="QR code du lien de la carte">
+          <p>Scannez ce code avec l'appareil photo d'un téléphone pour ouvrir la carte.</p>
         </div>
       </div>
     </section>
@@ -431,6 +454,7 @@
           <p class="music-tag" id="pvMusic" hidden></p>
         </div>
       </div>
+      <button class="btn btn-ghost dl-preview" id="dlPreviewBtn" type="button">📥 Télécharger cette carte</button>
     </aside>
   </div>
 </main>
@@ -464,6 +488,7 @@
     </div>
     <div class="btn-row">
       <button class="btn btn-ghost" id="replayBtn" type="button">🎁 Rouvrir le cadeau</button>
+      <button class="btn btn-ghost" id="dlCardBtn" type="button">📥 Télécharger ma carte</button>
       <a class="btn btn-gold" style="width:auto; text-decoration:none" href="./">✨ Créer ma propre carte</a>
     </div>
     <p class="after">Vous avez aimé ? <a href="./">À votre tour d'envoyer un message surprise</a> 🎄</p>
@@ -517,6 +542,7 @@
       <div class="share-row">
         <a class="primary" id="signViewBtn" href="#" target="_blank" rel="noopener">👁 Voir la carte complète</a>
         <button class="mini-btn" id="signAddBtn" type="button">✍️ Ajouter un autre message</button>
+        <a class="mini-btn" href="./" style="text-decoration:none">✨ Créer ma carte</a>
       </div>
     </div>
   </div>
@@ -527,10 +553,30 @@
   </div>
 </main>
 
+<!-- ============ VUE SUIVI (nombre d'ouvertures) ============ -->
+<main class="stage" id="statsView" hidden>
+  <div class="sign-card" id="statsContent" hidden style="text-align:center">
+    <p style="display:inline-block;font-size:.76rem;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,212,94,.4);background:rgba(255,212,94,.1);border-radius:999px;padding:7px 16px;margin:0 0 14px">📊 Suivi de ma carte</p>
+    <h1 style="font-family:var(--serif);font-size:clamp(1.7rem,6vw,2.4rem);margin:0 0 8px;line-height:1.2">Votre carte a été ouverte</h1>
+    <p class="stats-num"><span id="statsCount">0</span></p>
+    <p class="stats-note" id="statsWord">fois</p>
+    <p class="stats-note" style="margin-top:14px">Le compteur augmente quand le destinataire clique sur « Ouvrir ma carte ». Rechargez cette page pour voir le nombre à jour.</p>
+    <div class="btn-row" style="display:flex; gap:10px; justify-content:center; margin-top:22px; flex-wrap:wrap">
+      <a class="btn btn-gold" style="width:auto; text-decoration:none" href="./">✨ Créer ma carte</a>
+    </div>
+  </div>
+  <div class="error-box" id="statsError" hidden>
+    <h2>Oups…</h2>
+    <p>Ce suivi n'existe pas ou le lien est abîmé.</p>
+    <p style="margin-top:16px"><a class="btn btn-gold" style="width:auto" href="./">Créer ma carte</a></p>
+  </div>
+</main>
+
 <button class="music-fab" id="musicFab" type="button" hidden aria-label="Activer ou couper la musique" title="Musique">🎵</button>
 <footer class="site" id="siteFooter" hidden>Ma Carte de Vœux · Vos vœux voyagent dans le lien. Seule la photo choisie est stockée pour s'afficher dans la carte.</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/qrcode.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

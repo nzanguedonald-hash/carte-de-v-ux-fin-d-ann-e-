@@ -150,6 +150,48 @@ export default {
       return json({ error: 'op' }, 400);
     }
 
+    // Compteur d'ouvertures d'une carte : lecture
+    if (url.pathname === '/api/track' && request.method === 'GET') {
+      const id = url.searchParams.get('id') || '';
+      if (!ID_RE.test(id)) return json({ error: 'id' }, 400);
+      const obj = await env.FILES.get('counts/' + id + '.json');
+      if (!obj) return json({ n: 0 });
+      let data;
+      try { data = JSON.parse(await obj.text()); } catch (e) { data = { n: 0 }; }
+      return json({ n: typeof data.n === 'number' && data.n >= 0 ? data.n : 0 });
+    }
+
+    // Compteur d'ouvertures d'une carte : création et incrément
+    if (url.pathname === '/api/track' && request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ error: 'body' }, 400); }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'body' }, 400);
+
+      if (body.op === 'create') {
+        const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+        await env.FILES.put('counts/' + id + '.json', JSON.stringify({ n: 0 }), {
+          httpMetadata: { contentType: 'application/json', cacheControl: 'no-store' }
+        });
+        return json({ id });
+      }
+
+      if (body.op === 'hit') {
+        const id = String(body.id || '');
+        if (!ID_RE.test(id)) return json({ error: 'id' }, 400);
+        const key = 'counts/' + id + '.json';
+        const obj = await env.FILES.get(key);
+        let data;
+        try { data = obj ? JSON.parse(await obj.text()) : { n: 0 }; } catch (e) { data = { n: 0 }; }
+        const n = (typeof data.n === 'number' && data.n >= 0 ? data.n : 0) + 1;
+        await env.FILES.put(key, JSON.stringify({ n: n }), {
+          httpMetadata: { contentType: 'application/json', cacheControl: 'no-store' }
+        });
+        return json({ n: n });
+      }
+
+      return json({ error: 'op' }, 400);
+    }
+
     return env.ASSETS.fetch(request);
   }
 };
