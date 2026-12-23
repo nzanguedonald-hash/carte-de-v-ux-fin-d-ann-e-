@@ -986,7 +986,7 @@
       });
     });
 
-    $('to').addEventListener('input', function(e){ state.to = e.target.value; renderPreview(); });
+    $('to').addEventListener('input', function(e){ state.to = e.target.value; renderPreview(); onRecipientChanged(); });
     $('from').addEventListener('input', function(e){ state.from = e.target.value; renderPreview(); });
     $('msg').addEventListener('input', function(e){ state.msg = e.target.value; updateCount(); renderPreview(); });
     $('genBtn').addEventListener('click', generate);
@@ -1116,7 +1116,8 @@
   }
 
   /* ================= idées de messages (IA + secours local) ================= */
-  var IDEA = { key:'', list:[], poolOffset:4, loading:false, ai:false, aiOff:false, tried:{}, seen:[] };
+  var IDEA = { key:'', list:[], poolOffset:4, loading:false, ai:false, aiOff:false, tried:{}, seen:[], who:'', pending:false };
+  var whoTimer = null;
 
   function ideaPool(){
     return (TEMPLATES[LANG] && TEMPLATES[LANG][chosenThemeKey()]) || TEMPLATES.fr.noel;
@@ -1154,6 +1155,7 @@
       IDEA.key = key;
       IDEA.poolOffset = 4;
       IDEA.ai = false;
+      IDEA.who = (state.to || '').trim().slice(0, 40);
       IDEA.list = ideaPool().slice(0, 4);
       rememberIdeas(IDEA.list);
       if (!IDEA.tried[key] && !IDEA.aiOff) fetchIdeas(false);
@@ -1161,10 +1163,21 @@
     drawChips();
   }
 
-  function fetchIdeas(manual){
-    if (IDEA.loading) return;
+  // Quand le prénom change, on redemande des idées qui le mentionnent.
+  function onRecipientChanged(){
+    clearTimeout(whoTimer);
+    whoTimer = setTimeout(function(){
+      var who = (state.to || '').trim().slice(0, 40);
+      if (who === IDEA.who || !IDEA.key) return;
+      IDEA.who = who;
+      if (!IDEA.aiOff) fetchIdeas(false, true);
+    }, 900);
+  }
+
+  function fetchIdeas(manual, force){
+    if (IDEA.loading) { if (manual || force) IDEA.pending = true; return; }
     var key = IDEA.key;
-    if (!manual && IDEA.tried[key]) return;
+    if (!manual && !force && IDEA.tried[key]) return;
     IDEA.tried[key] = true;
     IDEA.loading = true;
     drawChips();
@@ -1184,6 +1197,7 @@
       } else if (!IDEA.tried[IDEA.key] && !IDEA.aiOff) {
         fetchIdeas(false);
       }
+      if (IDEA.pending) { IDEA.pending = false; fetchIdeas(false, true); }
     }
     fetch('api/ideas', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: payload })
       .then(function(res){
@@ -1201,6 +1215,18 @@
       .catch(function(){ finish(null, false); });
   }
 
+  function ideaShort(txt, idx){
+    var s = String(txt || '').replace(/\s+/g, ' ').trim();
+    var max = 52;
+    if (s.length > max) {
+      s = s.slice(0, max);
+      var sp = s.lastIndexOf(' ');
+      if (sp > 24) s = s.slice(0, sp);
+      s = s.replace(/[\s,;:.!?]+$/, '') + '…';
+    }
+    return s || t('chipLabel', { n: idx + 1 });
+  }
+
   function drawChips(){
     var box = $('chips');
     if (!box) return;
@@ -1213,8 +1239,9 @@
       var c = document.createElement('button');
       c.type = 'button';
       c.className = 'chip';
-      c.textContent = t('chipLabel', { n: idx + 1 });
+      c.textContent = ideaShort(txt, idx);
       c.title = txt;
+      c.setAttribute('aria-label', t('chipLabel', { n: idx + 1 }) + ' : ' + txt);
       c.addEventListener('click', function(){ useIdea(txt); });
       box.appendChild(c);
     });
